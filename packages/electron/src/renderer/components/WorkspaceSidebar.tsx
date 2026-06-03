@@ -43,7 +43,7 @@ const CLAUDE_SESSION_FILTERS = new Set<FileTreeFilter>(['ai-read', 'ai-written']
 const GIT_FILTERS = new Set<FileTreeFilter>(['git-uncommitted', 'git-worktree']);
 const SPECIAL_DIRECTORIES = ['nimbalyst-local'];
 const WORKSPACE_SIDEBAR_ACTION_BUTTON_CLASS =
-  'workspace-action-button agent-elements-workspace-sidebar-action relative flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--an-message-radius-inner)] border border-transparent bg-transparent p-0 text-[var(--an-foreground-muted)] transition-[background-color,border-color,color] duration-150 ease-out hover:border-[var(--an-border-color)] hover:bg-[var(--an-background-tertiary)] hover:text-[var(--an-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--an-input-focus-outline)]';
+  'workspace-action-button agent-elements-workspace-sidebar-action relative flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--an-message-radius-inner)] border border-transparent bg-transparent p-0 text-[var(--an-foreground-muted)] transition-[background-color,border-color,color] duration-[var(--an-motion-duration-fast)] ease-[var(--an-motion-ease-out)] hover:border-[var(--an-border-color)] hover:bg-[var(--an-background-tertiary)] hover:text-[var(--an-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--an-input-focus-outline)]';
 
 function isSpecialDirectory(name: string): boolean {
   return SPECIAL_DIRECTORIES.includes(name);
@@ -935,10 +935,10 @@ export function WorkspaceSidebar({
       : 0;
   const shouldShowFilterHint = isAISessionFilter && (!hasActiveClaudeSession || activeClaudeFilterCount === 0);
   const aiFilterHintText = !hasActiveClaudeSession
-    ? 'Open a Claude Agent session to see which files the agent reads or writes.'
+    ? 'Open an agent session to see which files the agent reads or writes.'
     : fileTreeFilter === 'ai-read'
-      ? 'No files have been read by this Claude Agent session yet.'
-      : 'No files have been written by this Claude Agent session yet.';
+      ? 'No files have been read by this agent session yet.'
+      : 'No files have been written by this agent session yet.';
 
   // Check if filtered tree is empty
   const isFilteredTreeEmpty = filteredFileTree.length === 0;
@@ -974,15 +974,15 @@ export function WorkspaceSidebar({
         return {
           title: 'No Files Read',
           description: hasActiveClaudeSession
-            ? 'No files have been read by this Claude Agent session yet.'
-            : 'Open a Claude Agent session to see which files the agent reads.'
+            ? 'No files have been read by this agent session yet.'
+            : 'Open an agent session to see which files the agent reads.'
         };
       case 'ai-written':
         return {
           title: 'No Files Written',
           description: hasActiveClaudeSession
-            ? 'No files have been written by this Claude Agent session yet.'
-            : 'Open a Claude Agent session to see which files the agent writes.'
+            ? 'No files have been written by this agent session yet.'
+            : 'Open an agent session to see which files the agent writes.'
         };
       default:
         return {
@@ -1189,7 +1189,7 @@ export function WorkspaceSidebar({
             Files
           </div>
           <div
-            className={`workspace-file-tree agent-elements-workspace-sidebar-tree nim-scrollbar relative flex-1 overflow-y-auto overflow-x-hidden py-[var(--an-spacing-sm)] transition-[background-color,border-color,padding] duration-150 ease-out ${isDragOverRoot ? 'drag-over-root border-2 border-dashed border-[var(--an-primary-color)] bg-[var(--an-background-tertiary)] !py-[6px]' : ''}`}
+            className={`workspace-file-tree agent-elements-workspace-sidebar-tree nim-scrollbar relative flex-1 overflow-y-auto overflow-x-hidden py-[var(--an-spacing-sm)] transition-[background-color,border-color,padding] duration-[var(--an-motion-duration-fast)] ease-[var(--an-motion-ease-out)] ${isDragOverRoot ? 'drag-over-root border-2 border-dashed border-[var(--an-primary-color)] bg-[var(--an-background-tertiary)] !py-[6px]' : ''}`}
             data-agent-elements-shell="workspace-sidebar-tree"
             data-testid="agent-elements-workspace-sidebar-tree"
           >
@@ -1224,7 +1224,7 @@ export function WorkspaceSidebar({
                 <h3 className="file-tree-empty-title m-0 mb-2 text-base font-semibold text-[var(--an-foreground)]">{getEmptyStateMessage().title}</h3>
                 <p className="file-tree-empty-description m-0 mb-6 max-w-[280px] text-[13px] leading-normal text-[var(--an-foreground-muted)]">{getEmptyStateMessage().description}</p>
                 <button
-                  className="file-tree-clear-filter-btn agent-elements-workspace-sidebar-clear-filter rounded-[var(--an-message-radius-inner)] border border-[var(--an-primary-color)] bg-[var(--an-primary-color)] px-[var(--an-spacing-xl)] py-[var(--an-spacing-sm)] text-[13px] font-medium text-[var(--an-background)] transition-[background-color,border-color,opacity] duration-150 ease-out hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[var(--an-input-focus-outline)]"
+                  className="file-tree-clear-filter-btn agent-elements-workspace-sidebar-clear-filter rounded-[var(--an-message-radius-inner)] border border-[var(--an-primary-color)] bg-[var(--an-primary-color)] px-[var(--an-spacing-xl)] py-[var(--an-spacing-sm)] text-[13px] font-medium text-[var(--an-background)] transition-[background-color,border-color,opacity] duration-[var(--an-motion-duration-fast)] ease-[var(--an-motion-ease-out)] hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[var(--an-input-focus-outline)]"
                   onClick={() => handleFilterChange('all')}
                   data-agent-elements-shell="workspace-sidebar-clear-filter"
                 >

@@ -68,7 +68,6 @@ export function DiffPeekPopover({
     onOpenChange: (open) => {
       if (!open) onClose();
     },
-    elements: { reference: virtualRef as unknown as Element },
     placement: 'right-start',
     whileElementsMounted: autoUpdate,
     middleware: [
@@ -77,6 +76,10 @@ export function DiffPeekPopover({
       shift({ padding: 8 }),
     ],
   });
+
+  useEffect(() => {
+    refs.setPositionReference?.(virtualRef);
+  }, [refs, virtualRef]);
 
   const dismiss = useDismiss(context, {
     outsidePress: true,

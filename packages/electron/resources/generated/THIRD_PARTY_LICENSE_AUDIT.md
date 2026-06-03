@@ -2,7 +2,7 @@
 
 Generated from `package-lock.json` and installed package legal files.
 
-- Packages scanned: 969
+- Packages scanned: 975
 - Review required: 0
 - Approved exceptions: 3
 
@@ -17,7 +17,7 @@ Generated from `package-lock.json` and installed package legal files.
 - EPL-2.0: 1
 - ISC: 58
 - LGPL-3.0: 1
-- MIT: 819
+- MIT: 825
 - Python-2.0: 1
 - SEE LICENSE IN README.md: 1
 - Unlicense: 1

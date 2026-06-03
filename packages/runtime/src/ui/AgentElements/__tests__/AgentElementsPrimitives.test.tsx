@@ -192,6 +192,12 @@ describe('Agent Elements primitives', () => {
     expect(css).toContain('padding-left: var(--agent-elements-card-inline-padding, var(--an-spacing-md));');
     expect(css).toContain('padding-right: var(--agent-elements-card-inline-padding, var(--an-spacing-md));');
     expect(css).toContain('.agent-elements-tool-card.agent-elements-tool-card');
+    expect(css).toContain('.agent-elements-tool-card[data-agent-elements-card-width="floating-menu"]');
+    expect(css).toContain('width: min(var(--agent-elements-floating-card-width, 14rem), calc(100vw - 24px));');
+    expect(css).toContain('.agent-elements-tool-card[data-agent-elements-card-width="floating-popover"]');
+    expect(css).toContain('width: min(var(--agent-elements-floating-card-width, 20rem), calc(100vw - 24px));');
+    expect(css).toContain('.agent-elements-tool-card[data-agent-elements-shell="theme-toggle-menu"]');
+    expect(css).toContain('.agent-elements-tool-card[data-agent-elements-shell="codex-usage-popover"]');
     expect(css).toContain('.agent-elements-renderer-boundary');
     expect(css).toMatch(
       /\.agent-elements-live-bridge \.agent-elements-renderer-boundary,\n\.agent-elements-live-bridge \.agent-elements-tool-card\.agent-elements-tool-card,\n\.agent-elements-live-bridge \.agent-elements-plan-card,\n\.agent-elements-live-bridge \.agent-elements-todo-list \{[^}]*width:\s*100%;[^}]*max-width:\s*100%;[^}]*box-sizing:\s*border-box;/s
@@ -201,8 +207,16 @@ describe('Agent Elements primitives', () => {
     expect(css).toContain('margin-inline: auto;');
     expect(css).toContain('--agent-elements-wide-max-width: 44rem;');
     expect(css).not.toContain('--agent-elements-wide-max-width: 50rem;');
+    expect(css).toContain('--an-motion-duration-fast: 150ms;');
+    expect(css).toContain('--an-motion-duration-entry: 180ms;');
+    expect(css).toContain('--an-motion-duration-emphasis: 220ms;');
+    expect(css).toContain('--an-motion-stagger-row: 60ms;');
+    expect(css).toContain('--an-motion-stagger-item: 80ms;');
+    expect(css).toContain('--an-motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);');
     expect(css).toContain('box-sizing: border-box;');
-    expect(css).toContain('animation: agent-elements-live-bridge-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;');
+    expect(css).toContain(
+      'animation: agent-elements-live-bridge-in var(--an-motion-duration-entry) var(--an-motion-ease-out) both;'
+    );
     expect(css).toContain('@keyframes agent-elements-live-bridge-in');
     expect(css).toContain('transform: translate3d(0, 6px, 0) scale(0.992);');
     expect(css).toContain('.agent-elements-live-bridge[data-agent-elements-width="full"]');
@@ -327,7 +341,7 @@ describe('Agent Elements todo and plan renderers', () => {
     expect(css).toContain('border: 1px solid var(--an-tool-border-color);');
     expect(css).toContain('border-radius: var(--an-tool-border-radius);');
     expect(css).toContain('max-height: 94px;');
-    expect(css).toContain('transition: background-color 150ms');
+    expect(css).toContain('transition: background-color var(--an-motion-duration-fast) var(--an-motion-ease-out)');
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
     expect(css).not.toMatch(/margin-left:\s*auto|float:\s*right|justify-content:\s*flex-end|background-clip:\s*text/i);
   });
@@ -445,7 +459,7 @@ describe('Agent Elements command, edit, and search renderers', () => {
     expect(css).toContain('border: 1px solid var(--an-tool-border-color);');
     expect(css).toContain('min-height: 28px;');
     expect(css).toContain('max-height: 200px;');
-    expect(css).toContain('transition: background-color 150ms');
+    expect(css).toContain('transition: background-color var(--an-motion-duration-fast) var(--an-motion-ease-out)');
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
     expectSharedInlinePadding(css, '\\.agent-elements-edit-header-button,\\n\\.agent-elements-search-header');
     expectSharedInlinePadding(css, '\\.agent-elements-edit-summary,\\n\\.agent-elements-search-empty');
@@ -555,8 +569,8 @@ describe('Agent Elements framework event renderers', () => {
     expect(css).toContain('max-height: 175px;');
     expect(css).toContain('border: 1px solid var(--an-tool-border-color);');
     expect(css).toContain('border-radius: var(--an-tool-border-radius);');
-    expect(css).toContain('animation-delay: calc(var(--agent-elements-item-index, 0) * 80ms);');
-    expect(css).toContain('transition: background-color 150ms');
+    expect(css).toContain('animation-delay: calc(var(--agent-elements-item-index, 0) * var(--an-motion-stagger-item));');
+    expect(css).toContain('transition: background-color var(--an-motion-duration-fast) var(--an-motion-ease-out)');
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
     expectSharedInlinePadding(css, '\\.agent-elements-framework-row');
     expectSharedInlinePadding(css, '\\.agent-elements-thinking-content');
@@ -678,8 +692,8 @@ describe('Agent Elements stream, state, and status event renderers', () => {
     expect(css).toContain('min-height: 28px;');
     expect(css).toContain('border: 1px solid var(--an-tool-border-color);');
     expect(css).toContain('border-radius: var(--an-tool-border-radius);');
-    expect(css).toContain('animation-delay: calc(var(--agent-elements-stream-index, 0) * 60ms);');
-    expect(css).toContain('transition: background-color 150ms');
+    expect(css).toContain('animation-delay: calc(var(--agent-elements-stream-index, 0) * var(--an-motion-stagger-row));');
+    expect(css).toContain('transition: background-color var(--an-motion-duration-fast) var(--an-motion-ease-out)');
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
     expect(css).toContain('user-select: text');
     expectSharedInlinePadding(css, '\\.agent-elements-stream-heading,\\n\\.agent-elements-state-toggle');
@@ -803,8 +817,8 @@ describe('Agent Elements message and generic event renderers', () => {
     expect(css).toContain('border-radius: var(--an-tool-border-radius);');
     expect(css).toContain('border-radius: var(--an-message-border-radius);');
     expect(css).toContain('max-width: min(100%, var(--an-max-width));');
-    expect(css).toContain('animation-delay: calc(var(--agent-elements-message-index, 0) * 60ms);');
-    expect(css).toContain('transition: background-color 150ms');
+    expect(css).toContain('animation-delay: calc(var(--agent-elements-message-index, 0) * var(--an-motion-stagger-row));');
+    expect(css).toContain('transition: background-color var(--an-motion-duration-fast) var(--an-motion-ease-out)');
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
     expect(css).toContain('user-select: text');
     expect(css).not.toMatch(/margin-left:\s*auto|float:\s*right|justify-content:\s*flex-end|background-clip:\s*text/i);

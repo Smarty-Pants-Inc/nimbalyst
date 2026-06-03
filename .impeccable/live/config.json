@@ -1,0 +1,8 @@
+{
+  "files": [
+    "packages/electron/src/renderer/index.html"
+  ],
+  "insertBefore": "</body>",
+  "commentSyntax": "html",
+  "cspChecked": true
+}

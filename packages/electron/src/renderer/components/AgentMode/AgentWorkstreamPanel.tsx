@@ -116,6 +116,9 @@ const agentWorkstreamPanelClass = [
   'bg-[var(--an-background)] text-[var(--an-foreground)] [container-type:inline-size]',
 ].join(' ');
 
+const RESPONSIVE_WORKSTREAM_FILES_SIDEBAR_COLLAPSE_WIDTH = 960;
+const RESPONSIVE_WORKSTREAM_FILES_SIDEBAR_REOPEN_WIDTH = 1120;
+
 const agentWorkstreamMainClass = [
   'agent-workstream-panel-main agent-elements-agent-workstream-main',
   'flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--an-background)]',
@@ -917,6 +920,40 @@ export const AgentWorkstreamPanel = React.memo(React.forwardRef<AgentWorkstreamP
     loadWorkstreamState(workstreamId);
   }, [workstreamId]);
 
+  useEffect(() => {
+    userFilesSidebarPreferenceRef.current = false;
+    setResponsiveFilesSidebarSuppressed(false);
+  }, [workstreamId]);
+
+  useEffect(() => {
+    if (userFilesSidebarPreferenceRef.current) return;
+
+    const updateResponsiveFilesSidebar = () => {
+      const panelWidth = panelRef.current?.getBoundingClientRect().width || window.innerWidth;
+      if (panelWidth <= 0) return;
+
+      if (panelWidth < RESPONSIVE_WORKSTREAM_FILES_SIDEBAR_COLLAPSE_WIDTH) {
+        setResponsiveFilesSidebarSuppressed(true);
+      } else if (panelWidth >= RESPONSIVE_WORKSTREAM_FILES_SIDEBAR_REOPEN_WIDTH) {
+        setResponsiveFilesSidebarSuppressed(false);
+      }
+    };
+
+    updateResponsiveFilesSidebar();
+    window.addEventListener('resize', updateResponsiveFilesSidebar);
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && panelRef.current) {
+      resizeObserver = new ResizeObserver(updateResponsiveFilesSidebar);
+      resizeObserver.observe(panelRef.current);
+    }
+
+    return () => {
+      window.removeEventListener('resize', updateResponsiveFilesSidebar);
+      resizeObserver?.disconnect();
+    };
+  }, [workstreamId]);
+
   // Auto-collapse editor area when last tab is closed
   // Use a ref to track if we just opened a file to prevent immediate collapse
   const justOpenedFileRef = useRef(false);
@@ -1019,6 +1056,9 @@ export const AgentWorkstreamPanel = React.memo(React.forwardRef<AgentWorkstreamP
   // Local state for drag states
   const [isDraggingVertical, setIsDraggingVertical] = useState(false);
   const [isDraggingSidebar, setIsDraggingSidebar] = useState(false);
+  const [responsiveFilesSidebarSuppressed, setResponsiveFilesSidebarSuppressed] = useState(false);
+  const userFilesSidebarPreferenceRef = useRef(false);
+  const effectiveSidebarVisible = sidebarVisible && !responsiveFilesSidebarSuppressed;
 
   // Archive worktree dialog hook
   const {
@@ -1027,6 +1067,8 @@ export const AgentWorkstreamPanel = React.memo(React.forwardRef<AgentWorkstreamP
     closeDialog: closeArchiveDialog,
     confirmArchive,
   } = useArchiveWorktreeDialog();
+
+  const panelRef = useRef<HTMLDivElement>(null);
 
   // Ref for the content container (used for resize calculations)
   const contentRef = useRef<HTMLDivElement>(null);
@@ -1150,8 +1192,13 @@ export const AgentWorkstreamPanel = React.memo(React.forwardRef<AgentWorkstreamP
   }, []);
 
   const handleToggleSidebar = useCallback(() => {
+    userFilesSidebarPreferenceRef.current = true;
+    if (responsiveFilesSidebarSuppressed && sidebarVisible) {
+      setResponsiveFilesSidebarSuppressed(false);
+      return;
+    }
     toggleSidebar(workstreamId);
-  }, [workstreamId, toggleSidebar]);
+  }, [responsiveFilesSidebarSuppressed, sidebarVisible, workstreamId, toggleSidebar]);
 
   // Archive dialog handler
   const handleShowArchiveDialog = useCallback(async () => {
@@ -1296,6 +1343,7 @@ export const AgentWorkstreamPanel = React.memo(React.forwardRef<AgentWorkstreamP
   // Sidebar resizer (between content and sidebar)
   const handleSidebarResizeStart = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
+    userFilesSidebarPreferenceRef.current = true;
     setIsDraggingSidebar(true);
     const startX = e.clientX;
     const startWidth = sidebarWidth;
@@ -1450,12 +1498,14 @@ export const AgentWorkstreamPanel = React.memo(React.forwardRef<AgentWorkstreamP
 
   return (
     <div
+      ref={panelRef}
       className={agentWorkstreamPanelClass}
       data-active-session-id={activeSessionId ?? ''}
       data-agent-elements-shell="agent-workstream-panel"
       data-component="AgentWorkstreamPanel"
       data-layout-mode={layoutMode}
-      data-sidebar-visible={String(sidebarVisible)}
+      data-sidebar-auto-collapsed={String(sidebarVisible && responsiveFilesSidebarSuppressed)}
+      data-sidebar-visible={String(effectiveSidebarVisible)}
       data-testid="agent-elements-agent-workstream-panel"
       data-workspace-path={workspacePath}
       data-workstream-id={workstreamId}
@@ -1475,7 +1525,7 @@ export const AgentWorkstreamPanel = React.memo(React.forwardRef<AgentWorkstreamP
           worktreeId={sessionWorktreeId}
           worktreePath={worktreePath}
           onToggleSidebar={handleToggleSidebar}
-          sidebarVisible={sidebarVisible}
+          sidebarVisible={effectiveSidebarVisible}
           onOpenTerminal={sessionWorktreeId ? handleOpenTerminal : undefined}
           onCreateNewTerminal={sessionWorktreeId ? handleCreateNewTerminal : undefined}
           onShowArchiveDialog={sessionWorktreeId ? handleShowArchiveDialog : undefined}
@@ -1552,7 +1602,7 @@ export const AgentWorkstreamPanel = React.memo(React.forwardRef<AgentWorkstreamP
       </div>
 
       {/* Sidebar resizer */}
-      {sidebarVisible && activeSessionId && (
+      {effectiveSidebarVisible && activeSessionId && (
         <div
           className={`agent-workstream-sidebar-resizer w-1 cursor-ew-resize ${resizerClass} ${isDraggingSidebar ? resizerDraggingClass : ''}`}
           data-agent-elements-shell="agent-workstream-sidebar-resizer"
@@ -1562,7 +1612,7 @@ export const AgentWorkstreamPanel = React.memo(React.forwardRef<AgentWorkstreamP
       )}
 
       {/* Files edited sidebar - full height on the right, sibling of main column */}
-      {sidebarVisible && (
+      {effectiveSidebarVisible && (
         <FilesEditedSidebar
           workstreamId={workstreamId}
           activeSessionId={activeSessionId}

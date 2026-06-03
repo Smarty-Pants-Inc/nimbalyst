@@ -140,17 +140,22 @@ export function AIInput({
   };
 
   return (
-    <div className={`ai-input-container ${simpleMode ? 'simple-mode' : ''}`}>
+    <div
+      className={`ai-input-container ${simpleMode ? 'simple-mode' : ''}`}
+      data-component="AIInput"
+      data-testid="ai-input"
+    >
       {/* Attachment preview list */}
       {attachments && attachments.length > 0 && (
-        <div className="ai-input-attachments">
+        <div className="ai-input-attachments" data-testid="ai-input-attachments">
           {attachments.map(attachment => (
-            <div key={attachment.id} className="ai-input-attachment">
+            <div key={attachment.id} className="ai-input-attachment" data-testid="ai-input-attachment">
               <span className="ai-input-attachment-name">{attachment.filename}</span>
               <button
                 className="ai-input-attachment-remove"
                 onClick={() => handleRemoveAttachment(attachment.id)}
                 aria-label="Remove attachment"
+                data-testid="ai-input-attachment-remove"
               >
                 ×
               </button>
@@ -165,10 +170,12 @@ export function AIInput({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={`ai-input-wrapper ${dragActive ? 'drag-active' : ''}`}
+        data-testid="ai-input-wrapper"
       >
         <textarea
           ref={textareaRef}
           className="ai-input-field"
+          data-testid="ai-input-field"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -183,6 +190,7 @@ export function AIInput({
             onClick={onCancel}
             title="Cancel request"
             aria-label="Cancel request"
+            data-testid="ai-input-cancel-button"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -195,6 +203,7 @@ export function AIInput({
             disabled={disabled || !value.trim()}
             title="Send message (Enter)"
             aria-label="Send message"
+            data-testid="ai-input-send-button"
           >
             {isLoading ? (
               <svg className="ai-input-spinner" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">

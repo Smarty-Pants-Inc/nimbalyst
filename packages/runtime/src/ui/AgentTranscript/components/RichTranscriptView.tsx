@@ -152,7 +152,7 @@ const injectRichTranscriptStyles = () => {
       width: 100%;
       max-width: calc(var(--agent-elements-wide-max-width, 44rem) + 1.5rem);
       margin: 0 auto;
-      padding: 0 0.75rem;
+      padding: 0 0.75rem var(--rich-transcript-bottom-clearance, 1rem);
     }
     .agent-transcript-panel[data-floating-transcript-actions="true"] .rich-transcript-vlist > div {
       padding-top: var(--agent-elements-floating-action-clearance, 3rem);

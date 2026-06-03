@@ -25,12 +25,6 @@ function classNames(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(' ');
 }
 
-function phaseTone(phase: string): AgentStatusTone {
-  if (phase === 'building') return 'running';
-  if (phase === 'planning') return 'neutral';
-  return 'neutral';
-}
-
 function statusTone(status: string): AgentStatusTone {
   if (status === 'completed') return 'success';
   if (status === 'blocked') return 'warning';
@@ -43,6 +37,11 @@ function toolStatus(status: string): AgentToolStatus {
   if (status === 'blocked') return 'interrupted';
   if (status === 'running') return 'running';
   return 'idle';
+}
+
+function progressTitle(status: ProgressUpdateArgs['status']): string {
+  if (status === 'blocked') return 'Blocked progress update';
+  return 'Progress update';
 }
 
 const ProgressRow: React.FC<{
@@ -250,18 +249,14 @@ export const SuperLoopProgressWidget: React.FC<CustomToolWidgetProps> = ({ messa
       debugPayload={args}
       icon={<MaterialSymbol icon={args.status === 'blocked' ? 'help' : 'cycle'} size={14} />}
       status={status}
-      subtitle={`iteration ${args.currentIteration}`}
-      title={args.status === 'blocked' ? 'Blocked Progress Update' : 'Progress Update'}
+      subtitle={`${args.phase}, iteration ${args.currentIteration}`}
+      title={progressTitle(args.status)}
       trailing={(
-        <div className="agent-elements-super-loop-progress-badges flex min-w-0 flex-wrap justify-end gap-[var(--an-spacing-xs)]">
-          <span
-            className="agent-elements-super-loop-progress-phase"
-            data-testid="agent-elements-super-loop-progress-phase"
-          >
-            <AgentStatusPill tone={phaseTone(args.phase)}>
-              {args.phase}
-            </AgentStatusPill>
-          </span>
+        <div
+          className="agent-elements-super-loop-progress-badges flex min-w-0 items-center justify-end"
+          data-completion-signal={args.completionSignal ? 'true' : 'false'}
+          data-phase={args.phase}
+        >
           <span
             className="agent-elements-super-loop-progress-status"
             data-testid="agent-elements-super-loop-progress-status"
@@ -270,14 +265,6 @@ export const SuperLoopProgressWidget: React.FC<CustomToolWidgetProps> = ({ messa
               {args.status}
             </AgentStatusPill>
           </span>
-          {args.completionSignal ? (
-            <span
-              className="agent-elements-super-loop-progress-completion"
-              data-testid="agent-elements-super-loop-progress-completion"
-            >
-              <AgentStatusPill tone="success">complete</AgentStatusPill>
-            </span>
-          ) : null}
         </div>
       )}
     >

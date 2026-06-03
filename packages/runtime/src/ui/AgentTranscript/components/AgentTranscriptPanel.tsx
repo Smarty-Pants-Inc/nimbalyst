@@ -9,6 +9,9 @@ import { FloatingTranscriptActions } from './FloatingTranscriptActions';
 import { formatISO } from '../../../utils/dateUtils';
 import { MaterialSymbol } from '../../icons/MaterialSymbol';
 
+const RESPONSIVE_FILES_SIDEBAR_COLLAPSE_WIDTH = 760;
+const RESPONSIVE_FILES_SIDEBAR_REOPEN_WIDTH = 900;
+
 interface Todo {
   status: 'pending' | 'in_progress' | 'completed';
   content: string;
@@ -158,13 +161,18 @@ const AgentTranscriptPanelComponent = React.forwardRef<
   const shouldShowFloatingActions = showFloatingActions ?? !hideSidebar;
   // Prefer worktree path for worktree sessions, then prop, then sessionData
   const effectiveWorkspacePath = sessionData.worktreePath || workspacePathProp || sessionData.workspacePath;
+  const panelRef = useRef<HTMLDivElement>(null);
+  const userSidebarPreferenceRef = useRef(false);
+  const sidebarPreferenceStorageKey = `agent-transcript-sidebar-${sessionId}`;
+  const sidebarWidthStorageKey = `agent-transcript-sidebar-width-${sessionId}`;
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
-    const stored = localStorage.getItem(`agent-transcript-sidebar-${sessionId}`);
+    const stored = localStorage.getItem(sidebarPreferenceStorageKey);
+    userSidebarPreferenceRef.current = stored !== null;
     return stored === 'true';
   });
 
   const [sidebarWidth, setSidebarWidth] = useState(() => {
-    const stored = localStorage.getItem(`agent-transcript-sidebar-width-${sessionId}`);
+    const stored = localStorage.getItem(sidebarWidthStorageKey);
     return stored ? parseInt(stored, 10) : 256; // 16rem = 256px
   });
 
@@ -185,15 +193,47 @@ const AgentTranscriptPanelComponent = React.forwardRef<
   const startXRef = useRef(0);
   const startWidthRef = useRef(sidebarWidth);
 
-  // Save sidebar state
+  // Save only explicit user choices. Auto-collapsing the sidebar on narrow
+  // panels should not become a sticky preference when the user returns to a
+  // wider desktop layout.
   useEffect(() => {
-    localStorage.setItem(`agent-transcript-sidebar-${sessionId}`, String(isSidebarCollapsed));
-  }, [isSidebarCollapsed, sessionId]);
+    if (!userSidebarPreferenceRef.current) return;
+    localStorage.setItem(sidebarPreferenceStorageKey, String(isSidebarCollapsed));
+  }, [isSidebarCollapsed, sidebarPreferenceStorageKey]);
 
   // Save sidebar width
   useEffect(() => {
-    localStorage.setItem(`agent-transcript-sidebar-width-${sessionId}`, String(sidebarWidth));
-  }, [sidebarWidth, sessionId]);
+    localStorage.setItem(sidebarWidthStorageKey, String(sidebarWidth));
+  }, [sidebarWidth, sidebarWidthStorageKey]);
+
+  useEffect(() => {
+    if (hideSidebar || userSidebarPreferenceRef.current) return;
+
+    const updateResponsiveSidebar = () => {
+      const panelWidth = panelRef.current?.getBoundingClientRect().width || window.innerWidth;
+      if (panelWidth <= 0) return;
+
+      if (panelWidth < RESPONSIVE_FILES_SIDEBAR_COLLAPSE_WIDTH) {
+        setIsSidebarCollapsed(true);
+      } else if (panelWidth >= RESPONSIVE_FILES_SIDEBAR_REOPEN_WIDTH) {
+        setIsSidebarCollapsed(false);
+      }
+    };
+
+    updateResponsiveSidebar();
+    window.addEventListener('resize', updateResponsiveSidebar);
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && panelRef.current) {
+      resizeObserver = new ResizeObserver(updateResponsiveSidebar);
+      resizeObserver.observe(panelRef.current);
+    }
+
+    return () => {
+      window.removeEventListener('resize', updateResponsiveSidebar);
+      resizeObserver?.disconnect();
+    };
+  }, [hideSidebar]);
 
   // Removed - no longer need to save active tab since sidebar only shows Files
 
@@ -329,12 +369,18 @@ const AgentTranscriptPanelComponent = React.forwardRef<
   // Handle resize drag
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
+    userSidebarPreferenceRef.current = true;
     setIsDragging(true);
     startXRef.current = e.clientX;
     startWidthRef.current = sidebarWidth;
     document.body.style.cursor = 'ew-resize';
     document.body.style.userSelect = 'none';
   }, [sidebarWidth]);
+
+  const handleToggleSidebar = useCallback(() => {
+    userSidebarPreferenceRef.current = true;
+    setIsSidebarCollapsed((collapsed) => !collapsed);
+  }, []);
 
   useEffect(() => {
     if (!isDragging) return;
@@ -362,8 +408,10 @@ const AgentTranscriptPanelComponent = React.forwardRef<
 
   return (
     <div
+      ref={panelRef}
       className="agent-transcript-panel flex h-full relative"
       data-floating-transcript-actions={shouldShowFloatingActions ? 'true' : 'false'}
+      data-files-sidebar-collapsed={hideSidebar || isSidebarCollapsed ? 'true' : 'false'}
       data-transcript-search-visible={searchBarVisible ? 'true' : 'false'}
     >
       {/* Main Content */}
@@ -401,7 +449,7 @@ const AgentTranscriptPanelComponent = React.forwardRef<
           <FloatingTranscriptActions
             prompts={prompts}
             isSidebarCollapsed={hideSidebar || isSidebarCollapsed}
-            onToggleSidebar={hideSidebar ? undefined : () => setIsSidebarCollapsed(!isSidebarCollapsed)}
+            onToggleSidebar={hideSidebar ? undefined : handleToggleSidebar}
             onNavigateToPrompt={handleNavigateToPrompt}
             currentPhase={currentPhase}
             phaseColumns={phaseColumns}

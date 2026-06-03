@@ -63,9 +63,12 @@ export function createProviderPanelChrome(options: ProviderPanelChromeOptions) {
 export function getProviderTestButtonClass(
   testStatus: ProviderTestStatus,
   chrome: ReturnType<typeof createProviderPanelChrome>,
+  options: { tone?: 'warning' } = {},
 ) {
   const statusClass =
-    testStatus === 'success'
+    options.tone === 'warning'
+      ? 'border-[color-mix(in_srgb,var(--an-warning-color)_44%,var(--an-border-color))] text-[var(--an-warning-color)]'
+      : testStatus === 'success'
       ? 'border-[color-mix(in_srgb,var(--an-success-color)_38%,var(--an-border-color))] text-[var(--an-success-color)]'
       : testStatus === 'error'
         ? 'border-[color-mix(in_srgb,var(--an-error-color)_44%,var(--an-border-color))] text-[var(--an-error-color)]'

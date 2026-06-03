@@ -33,11 +33,11 @@ function getStatusDisplay(status: FileGitStatus | undefined): { code: string; cl
 
 const agentElementsRowClassName =
   'agent-elements-file-tree-row group mx-1 border border-transparent bg-transparent text-[13px] ' +
-  'transition-[background-color,border-color,color,outline-color] duration-150 ease-out ' +
+  'transition-[background-color,border-color,color,outline-color] duration-[var(--an-motion-duration-fast)] ease-[var(--an-motion-ease-out)] ' +
   'hover:border-[var(--an-border-color)] hover:bg-[var(--an-background-secondary)]';
 
 const agentElementsIconClassName =
-  'agent-elements-file-tree-icon text-[var(--an-foreground-muted)] transition-colors duration-150';
+  'agent-elements-file-tree-icon text-[var(--an-foreground-muted)] transition-colors duration-[var(--an-motion-duration-fast)] ease-[var(--an-motion-ease-out)]';
 
 /**
  * Git status indicator for a file.

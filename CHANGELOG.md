@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 <!-- New features go here -->
+- Design iteration workflow surfaces for Storybook, Chromatic, Motion, and Remotion review, including proof artifacts for programmatic animation review and source-mapped agent/designer workflows.
 
 ### Changed
 <!-- Changes to existing functionality go here -->

@@ -134,6 +134,9 @@ describe('UnifiedAI PendingVoiceCommand Agent Elements shell', () => {
     expect(source).toContain('agent-elements-pending-voice-command');
     expect(source).toContain('data-agent-elements-shell');
     expect(source).toContain('MaterialSymbol');
+    expect(source).toContain('useLayoutEffect');
+    expect(source).toContain('syncTextareaHeight');
+    expect(source).toContain('textarea.scrollHeight');
     expect(source).not.toMatch(/bg-nim|text-nim|border-nim|var\(--nim/);
     expect(source).not.toMatch(/rounded-md|rounded-lg|rounded-xl|rounded-2xl/);
     expect(source).not.toMatch(/rgba\(|#(?:[0-9a-fA-F]{3}){1,2}\b/);

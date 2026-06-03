@@ -168,6 +168,12 @@ describe('RichTranscriptView Agent Elements live bridge', () => {
     expect(source).toContain('height: calc(100% - var(--agent-elements-floating-action-clearance, 3rem));');
   });
 
+  it('reserves bottom clearance so the latest transcript card does not sit against the composer', () => {
+    const source = fs.readFileSync(richTranscriptSourcePath, 'utf8');
+
+    expect(source).toContain('var(--rich-transcript-bottom-clearance, 1rem)');
+  });
+
   it('renders structured read results as Agent Elements search rows without primary raw JSON', () => {
     renderTranscript([
       makeToolMessage('Read', {

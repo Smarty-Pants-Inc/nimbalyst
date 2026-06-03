@@ -5,7 +5,7 @@
  * User can cancel, edit, or send immediately.
  */
 
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useRef, useCallback, useLayoutEffect } from 'react';
 import { useAtom } from 'jotai';
 import { MaterialSymbol } from '@nimbalyst/runtime';
 import { pendingVoiceCommandAtom } from '../../store/atoms/voiceModeState';
@@ -21,6 +21,8 @@ interface PendingVoiceCommandProps {
 const iconButtonClass = 'inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--an-input-border-radius)] border border-transparent bg-transparent p-0 text-[var(--an-foreground-muted)] transition-[background-color,border-color,color] duration-150 hover:border-[var(--an-border-color)] hover:bg-[var(--an-background-tertiary)] hover:text-[var(--an-foreground)] focus-visible:ring-2 focus-visible:ring-[var(--an-input-focus-outline)]';
 const secondaryButtonClass = 'inline-flex cursor-pointer items-center gap-[var(--an-spacing-xxs)] rounded-[var(--an-input-border-radius)] border border-[var(--an-border-color)] bg-transparent px-[var(--an-spacing-sm)] py-[var(--an-spacing-xxs)] text-[12px] font-medium text-[var(--an-foreground-muted)] transition-[background-color,border-color,color] duration-150 hover:border-[var(--an-primary-color)] hover:bg-[var(--an-background-tertiary)] hover:text-[var(--an-foreground)] focus-visible:ring-2 focus-visible:ring-[var(--an-input-focus-outline)]';
 const primaryButtonClass = 'inline-flex cursor-pointer items-center gap-[var(--an-spacing-xxs)] rounded-[var(--an-input-border-radius)] border border-[var(--an-send-button-bg)] bg-[var(--an-send-button-bg)] px-[var(--an-spacing-md)] py-[var(--an-spacing-xxs)] text-[12px] font-medium text-[var(--an-send-button-color)] transition-[background-color,border-color,color] duration-150 hover:border-[var(--an-primary-color)] hover:bg-[color-mix(in_srgb,var(--an-primary-color)_90%,var(--an-background))] focus-visible:ring-2 focus-visible:ring-[var(--an-input-focus-outline)]';
+const textareaMinHeight = 88;
+const textareaMaxHeight = 180;
 
 export function PendingVoiceCommand({ sessionId, onSubmit }: PendingVoiceCommandProps) {
   const [pendingCommand, setPendingCommand] = useAtom(pendingVoiceCommandAtom);
@@ -28,6 +30,17 @@ export function PendingVoiceCommand({ sessionId, onSubmit }: PendingVoiceCommand
   const [editedPrompt, setEditedPrompt] = useState<string>('');
   const [isEditing, setIsEditing] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const syncTextareaHeight = useCallback(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    textarea.style.height = 'auto';
+    const borderBoxDelta = textarea.offsetHeight - textarea.clientHeight;
+    const nextHeight = Math.max(textareaMinHeight, Math.min(textarea.scrollHeight + borderBoxDelta, textareaMaxHeight));
+    textarea.style.height = `${nextHeight}px`;
+    textarea.style.overflowY = textarea.scrollHeight > textareaMaxHeight ? 'auto' : 'hidden';
+  }, []);
 
   // Initialize edited prompt when pending command changes
   useEffect(() => {
@@ -37,6 +50,10 @@ export function PendingVoiceCommand({ sessionId, onSubmit }: PendingVoiceCommand
       setIsEditing(false);
     }
   }, [pendingCommand?.id]);
+
+  useLayoutEffect(() => {
+    syncTextareaHeight();
+  }, [editedPrompt, pendingCommand?.id, syncTextareaHeight]);
 
   // Handle submit
   const handleSubmit = useCallback(() => {
@@ -177,7 +194,7 @@ export function PendingVoiceCommand({ sessionId, onSubmit }: PendingVoiceCommand
           onFocus={() => setIsEditing(true)}
           onBlur={handleTextareaBlur}
           onKeyDown={handleKeyDown}
-          className="pending-voice-command-input min-h-[64px] w-full resize-none rounded-[var(--an-input-border-radius)] border border-[var(--an-border-color)] bg-[var(--an-background)] px-[var(--an-spacing-md)] py-[var(--an-spacing-sm)] text-[13px] leading-relaxed text-[var(--an-foreground)] outline-none transition-[background-color,border-color] duration-150 placeholder:text-[var(--an-input-placeholder-color)] focus:border-[var(--an-primary-color)] focus:ring-2 focus:ring-[var(--an-input-focus-outline)]"
+          className="pending-voice-command-input min-h-[88px] w-full resize-none rounded-[var(--an-input-border-radius)] border border-[var(--an-border-color)] bg-[var(--an-background)] px-[var(--an-spacing-md)] py-[var(--an-spacing-sm)] text-[13px] leading-relaxed text-[var(--an-foreground)] outline-none transition-[background-color,border-color] duration-150 placeholder:text-[var(--an-input-placeholder-color)] focus:border-[var(--an-primary-color)] focus:ring-2 focus:ring-[var(--an-input-focus-outline)]"
           placeholder="Voice command..."
         />
       </div>
