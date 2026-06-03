@@ -2840,9 +2840,9 @@ describe('SuperLoopProgressWidget', () => {
     expect(shell.className).toContain('agent-elements-tool-card');
     expect(shell.getAttribute('data-tool-status')).toBe('completed');
 
-    expect(screen.getByTestId('agent-elements-super-loop-progress-phase').textContent).toContain('building');
+    expect(shell.textContent).toContain('building, iteration 4');
     expect(screen.getByTestId('agent-elements-super-loop-progress-status').textContent).toContain('completed');
-    expect(screen.getByTestId('agent-elements-super-loop-progress-completion').textContent).toContain('complete');
+    expect(screen.queryByTestId('agent-elements-super-loop-progress-completion')).toBeNull();
     expect(screen.getByTestId('agent-elements-super-loop-progress-learning').textContent).toContain(
       'The snapshot widget now uses shared Agent Elements primitives.'
     );

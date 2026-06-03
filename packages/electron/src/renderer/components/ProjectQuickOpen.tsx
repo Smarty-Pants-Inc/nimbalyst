@@ -264,24 +264,24 @@ export const ProjectQuickOpen: React.FC<ProjectQuickOpenProps> = ({
         </div>
 
         <div
-          className="project-quick-open-footer agent-elements-project-quick-open-footer flex justify-between py-2 px-4 border-t border-[var(--an-border-color)] bg-[var(--an-background-secondary)]"
+          className="project-quick-open-footer agent-elements-project-quick-open-footer flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2 px-4 border-t border-[var(--an-border-color)] bg-[var(--an-background-secondary)]"
           data-testid="agent-elements-project-quick-open-footer"
           data-agent-elements-shell="project-quick-open-footer"
         >
-          <div className="flex gap-4">
-            <span className="project-quick-open-hint agent-elements-project-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex items-center gap-1">
+          <div className="min-w-0 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span className="project-quick-open-hint agent-elements-project-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex shrink-0 items-center gap-1 whitespace-nowrap">
               <kbd className="agent-elements-project-quick-open-kbd py-0.5 px-1.5 rounded-[5px] font-mono text-[10px] bg-[var(--an-background)] border border-[var(--an-border-color)] text-[var(--an-foreground)]">
                 Up/Down
               </kbd>{' '}
               Navigate
             </span>
-            <span className="project-quick-open-hint agent-elements-project-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex items-center gap-1">
+            <span className="project-quick-open-hint agent-elements-project-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex shrink-0 items-center gap-1 whitespace-nowrap">
               <kbd className="agent-elements-project-quick-open-kbd py-0.5 px-1.5 rounded-[5px] font-mono text-[10px] bg-[var(--an-background)] border border-[var(--an-border-color)] text-[var(--an-foreground)]">
                 Enter
               </kbd>{' '}
               Open
             </span>
-            <span className="project-quick-open-hint agent-elements-project-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex items-center gap-1">
+            <span className="project-quick-open-hint agent-elements-project-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex shrink-0 items-center gap-1 whitespace-nowrap">
               <kbd className="agent-elements-project-quick-open-kbd py-0.5 px-1.5 rounded-[5px] font-mono text-[10px] bg-[var(--an-background)] border border-[var(--an-border-color)] text-[var(--an-foreground)]">
                 Esc
               </kbd>{' '}

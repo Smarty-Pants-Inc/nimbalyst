@@ -121,22 +121,35 @@ async function getUserThemesDir(): Promise<string> {
 /**
  * Get the built-in themes directory path.
  */
-function getBuiltInThemesDir(): string {
+async function getBuiltInThemesDir(): Promise<string> {
   // Built-in themes are in the runtime package
   // In development: packages/runtime/src/themes/builtin
   // In production: Resources/node_modules/@nimbalyst/runtime/dist/themes/builtin (extraResources)
   const isDev = !app.isPackaged;
+  const appPath = app.getAppPath();
 
-  let themesDir: string;
+  let candidates: string[];
   if (isDev) {
-    const appPath = app.getAppPath();
-    // Development: appPath is packages/electron, so go up one level to packages/
-    // then into runtime/src/themes/builtin
-    themesDir = path.join(appPath, '..', 'runtime', 'src', 'themes', 'builtin');
+    candidates = [
+      // Vite dev: appPath is packages/electron.
+      path.join(appPath, '..', 'runtime', 'src', 'themes', 'builtin'),
+      // Built preview: appPath is packages/electron/out/main.
+      path.join(appPath, '..', '..', '..', 'runtime', 'src', 'themes', 'builtin'),
+    ];
   } else {
     // Production: Themes are in extraResources (Resources/ not app.asar/)
     // process.resourcesPath points to app.asar/../ (the Resources directory)
-    themesDir = path.join(process.resourcesPath, 'node_modules', '@nimbalyst', 'runtime', 'dist', 'themes', 'builtin');
+    candidates = [
+      path.join(process.resourcesPath, 'node_modules', '@nimbalyst', 'runtime', 'dist', 'themes', 'builtin'),
+    ];
+  }
+
+  let themesDir = candidates[0];
+  for (const candidate of candidates) {
+    if (await platformService.exists(candidate)) {
+      themesDir = candidate;
+      break;
+    }
   }
 
   // Log diagnostic info for debugging theme issues on different platforms
@@ -144,9 +157,10 @@ function getBuiltInThemesDir(): string {
     platform: process.platform,
     arch: process.arch,
     isDev,
-    appPath: isDev ? app.getAppPath() : undefined,
+    appPath: isDev ? appPath : undefined,
     resourcesPath: !isDev ? process.resourcesPath : undefined,
-    calculatedThemesDir: themesDir
+    calculatedThemesDir: themesDir,
+    candidateThemesDirs: candidates,
   });
 
   return themesDir;
@@ -253,7 +267,7 @@ export async function registerThemeHandlers() {
   // Discover themes on startup
   const userThemesDir = await getUserThemesDir();
   cachedUserThemesDir = userThemesDir;
-  const builtInThemesDir = getBuiltInThemesDir();
+  const builtInThemesDir = await getBuiltInThemesDir();
 
   console.log('[ThemeHandlers] User themes directory:', userThemesDir);
   console.log('[ThemeHandlers] Built-in themes directory:', builtInThemesDir);
@@ -432,7 +446,7 @@ export async function registerThemeHandlers() {
   // Reload themes (rescan directories)
   safeHandle('theme:reload', async () => {
     const userThemesDir = await getUserThemesDir();
-    const builtInThemesDir = getBuiltInThemesDir();
+    const builtInThemesDir = await getBuiltInThemesDir();
 
     await themeLoader.reload(userThemesDir);
     await themeLoader.discoverThemes(builtInThemesDir);

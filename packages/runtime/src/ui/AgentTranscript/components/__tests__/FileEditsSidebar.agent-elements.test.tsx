@@ -148,11 +148,29 @@ describe('FileEditsSidebar Agent Elements shell', () => {
     expect(screen.getByText('Button.tsx')).toBeInTheDocument();
   });
 
+  it('does not render numeric zero placeholders when optional count links are unavailable', async () => {
+    render(
+      <FileEditsSidebar
+        fileEdits={[makeEdit('/workspace/src/app.ts')]}
+        workspacePath="/workspace"
+        scopeMode="session-files"
+        totalUncommittedCount={0}
+        onShowAllUncommitted={vi.fn()}
+      />,
+    );
+
+    await screen.findByText('app.ts');
+    expect(screen.getByTestId('agent-elements-files-edited-sidebar')).not.toHaveTextContent(/^0$/m);
+  });
+
   it('keeps Files Edited source on Agent Elements-compatible visual rules', () => {
     const source = readFileSync(sourcePath, 'utf8');
 
     expect(source).toContain('agent-elements-files-edited-sidebar');
     expect(source).toContain('data-agent-elements-shell="files-edited"');
+    expect(source).toContain("from 'motion/react'");
+    expect(source).toContain('useReducedMotion');
+    expect(source).toContain('<motion.div');
     expect(source).toContain('--an-tool-background');
     expect(source).toContain('--an-border-color');
     expect(source).toContain('--an-warning-color');

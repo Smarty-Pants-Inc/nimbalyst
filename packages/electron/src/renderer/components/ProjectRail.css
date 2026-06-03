@@ -49,11 +49,11 @@
   user-select: none;
   border: 1px solid var(--an-tool-border-color);
   padding: 0;
-  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color var(--an-motion-duration-entry) var(--an-motion-ease-out),
+    border-color var(--an-motion-duration-entry) var(--an-motion-ease-out),
+    color var(--an-motion-duration-entry) var(--an-motion-ease-out),
+    box-shadow var(--an-motion-duration-entry) var(--an-motion-ease-out),
+    transform var(--an-motion-duration-entry) var(--an-motion-ease-out);
 }
 
 .project-rail-item-main:hover {
@@ -148,9 +148,9 @@
   cursor: pointer;
   border: 1px dashed var(--an-tool-border-color);
   padding: 0;
-  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color var(--an-motion-duration-entry) var(--an-motion-ease-out),
+    border-color var(--an-motion-duration-entry) var(--an-motion-ease-out),
+    color var(--an-motion-duration-entry) var(--an-motion-ease-out);
 }
 
 .project-rail-add:hover:not(:disabled) {

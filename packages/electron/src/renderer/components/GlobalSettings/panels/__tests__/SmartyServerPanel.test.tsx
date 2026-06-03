@@ -149,6 +149,28 @@ describe('SmartyServerPanel runtime health display', () => {
     expect(screen.getByTestId('smarty-server-health-local-mode').textContent).toBe('not-local-only');
   });
 
+  it('shows a degraded connection state when CLIProxy is unavailable after a successful health response', () => {
+    renderPanel({
+      testStatus: 'success',
+      runtimeHealth: {
+        runtime: 'ready',
+        localMode: { localOnly: true },
+        modelBackend: {
+          backend: 'cliproxyapi',
+          selectedModel: 'gpt-5.5',
+        },
+        cliProxy: { reachable: false },
+        langSmithTracing: { enabled: false },
+      },
+    });
+
+    const button = screen.getByTestId('smarty-server-test-connection');
+    expect(button).toHaveTextContent('Degraded');
+    expect(button).toHaveAttribute('data-connection-degraded', 'true');
+    expect(screen.getByTestId('smarty-server-runtime-health')).toHaveAttribute('data-cli-proxy-status', 'unavailable');
+    expect(screen.getByTestId('smarty-server-health-cliproxy')).toHaveTextContent('unavailable');
+  });
+
   it('keeps Smarty Server visual chrome on Agent Elements aliases instead of legacy visual tokens', () => {
     const panelSource = readFileSync(sourcePath, 'utf8');
     const chromeSource = readFileSync(chromeSourcePath, 'utf8');
@@ -159,7 +181,7 @@ describe('SmartyServerPanel runtime health display', () => {
     expect(panelSource).toContain('chrome.header');
     expect(panelSource).toContain('chrome.section');
     expect(panelSource).toContain('chrome.input');
-    expect(panelSource).toContain('getProviderTestButtonClass(config.testStatus, chrome)');
+    expect(panelSource).toContain('getProviderTestButtonClass(config.testStatus, chrome, {');
     expect(source).toContain('--agent-elements-card-inline-padding');
     expect(source).not.toMatch(legacyVisualChromePattern);
   });

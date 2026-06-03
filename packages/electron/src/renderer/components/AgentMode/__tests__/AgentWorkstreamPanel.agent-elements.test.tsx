@@ -2,7 +2,7 @@
 
 import '@testing-library/jest-dom/vitest';
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -381,6 +381,10 @@ function seedAgentWorkstreamPanel({
     disconnect() {}
   }
   vi.stubGlobal('ResizeObserver', ResizeObserverMock);
+  Object.defineProperty(window, 'innerWidth', {
+    configurable: true,
+    value: 1200,
+  });
 
   (window as any).electronAPI = {
     invoke: vi.fn().mockResolvedValue({ success: true }),
@@ -555,6 +559,30 @@ describe('AgentWorkstreamPanel Agent Elements shell', () => {
 
     ref.current?.closeActiveTab();
     expect(mockState.editorCloseActiveTab).toHaveBeenCalledTimes(1);
+  });
+
+  it('auto-hides the Files Edited sidebar in compact workstream chrome until the user asks to show it', async () => {
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      value: 900,
+    });
+
+    renderPanel();
+
+    const root = screen.getByTestId('agent-elements-agent-workstream-panel');
+    await waitFor(() => {
+      expect(screen.queryByTestId('mock-files-edited-sidebar')).not.toBeInTheDocument();
+    });
+    expect(root).toHaveAttribute('data-sidebar-visible', 'false');
+    expect(root).toHaveAttribute('data-sidebar-auto-collapsed', 'true');
+
+    fireEvent.click(screen.getByTitle('Show edited files'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('mock-files-edited-sidebar')).toBeInTheDocument();
+    });
+    expect(root).toHaveAttribute('data-sidebar-visible', 'true');
+    expect(root).toHaveAttribute('data-sidebar-auto-collapsed', 'false');
   });
 
   it('keeps AgentWorkstreamPanel source on Agent Elements-compatible visual rules', () => {

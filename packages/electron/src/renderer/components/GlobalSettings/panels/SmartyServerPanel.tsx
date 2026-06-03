@@ -42,7 +42,7 @@ const healthGridClass =
 const healthLabelClass =
   'text-[10px] uppercase tracking-normal text-[var(--an-foreground-subtle)]';
 const healthValueClass =
-  'min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[var(--an-foreground)]';
+  'min-w-0 text-[var(--an-foreground)] [overflow-wrap:anywhere]';
 const mutedTextClass =
   'text-[var(--an-foreground-muted)]';
 const degradedCardClass =
@@ -99,6 +99,7 @@ export function SmartyServerPanel({
   const assistantId = assistantIdFromModel(config.defaultModel);
   const runtimeHealth = getSmartyServerRuntimeHealth(config);
   const cliProxyReachable = runtimeHealth?.cliProxy?.reachable === true;
+  const connectionDegraded = config.testStatus === 'success' && runtimeHealth !== undefined && !cliProxyReachable;
   const tracing = runtimeHealth?.langSmithTracing;
   const localMode = runtimeHealth?.localMode;
   const degradedCapabilities = optionalCapabilities(runtimeHealth)
@@ -147,6 +148,7 @@ export function SmartyServerPanel({
               onChange={(e) => onConfigChange({ baseUrl: e.target.value })}
               className={`w-full ${chrome.input}`}
               placeholder={DEFAULT_BASE_URL}
+              title={baseUrl}
               data-testid="smarty-server-base-url"
             />
           </label>
@@ -159,6 +161,7 @@ export function SmartyServerPanel({
               onChange={(e) => onConfigChange({ defaultModel: modelFromAssistantId(e.target.value) })}
               className={`w-full ${chrome.input}`}
               placeholder={DEFAULT_ASSISTANT_ID}
+              title={assistantId}
               data-testid="smarty-server-assistant-id"
             />
           </label>
@@ -177,12 +180,16 @@ export function SmartyServerPanel({
           </label>
 
           <button
-            className={getProviderTestButtonClass(config.testStatus, chrome)}
+            className={getProviderTestButtonClass(config.testStatus, chrome, {
+              tone: connectionDegraded ? 'warning' : undefined,
+            })}
             onClick={onTestConnection}
             disabled={config.testStatus === 'testing'}
+            data-connection-degraded={connectionDegraded ? 'true' : 'false'}
             data-testid="smarty-server-test-connection"
           >
             {config.testStatus === 'testing' ? 'Testing...' :
+              connectionDegraded ? 'Degraded' :
               config.testStatus === 'success' ? 'Connected' :
               config.testStatus === 'error' ? 'Failed' : 'Test'}
           </button>
@@ -252,8 +259,8 @@ export function SmartyServerPanel({
                         data-capability-id={capability.id}
                         data-status={capability.status}
                       >
-                        <span>{capability.label}</span>
-                        <span className="text-[var(--an-warning-color)]">{capability.status}</span>
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{capability.label}</span>
+                        <span className="shrink-0 text-[var(--an-warning-color)]">{capability.status}</span>
                       </div>
                     ))}
                   </div>

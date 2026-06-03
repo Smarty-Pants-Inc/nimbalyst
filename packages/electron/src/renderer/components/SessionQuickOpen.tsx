@@ -604,31 +604,31 @@ export const SessionQuickOpen: React.FC<SessionQuickOpenProps> = ({
         </div>
 
         <div
-          className="session-quick-open-footer agent-elements-session-quick-open-footer flex justify-between py-2 px-4 border-t border-[var(--an-border-color)] bg-[var(--an-background-secondary)]"
+          className="session-quick-open-footer agent-elements-session-quick-open-footer flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2 px-4 border-t border-[var(--an-border-color)] bg-[var(--an-background-secondary)]"
           data-testid="agent-elements-session-quick-open-footer"
           data-agent-elements-shell="session-quick-open-footer"
         >
-          <div className="flex gap-4">
-            <span className="session-quick-open-hint agent-elements-session-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex items-center gap-1">
+          <div className="min-w-0 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span className="session-quick-open-hint agent-elements-session-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex shrink-0 items-center gap-1 whitespace-nowrap">
               <kbd className="agent-elements-session-quick-open-kbd py-0.5 px-1.5 rounded-[5px] font-mono text-[10px] bg-[var(--an-background)] border border-[var(--an-border-color)] text-[var(--an-foreground)]">Up/Down</kbd> Navigate
             </span>
-            <span className="session-quick-open-hint agent-elements-session-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex items-center gap-1">
+            <span className="session-quick-open-hint agent-elements-session-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex shrink-0 items-center gap-1 whitespace-nowrap">
               <kbd className="agent-elements-session-quick-open-kbd py-0.5 px-1.5 rounded-[5px] font-mono text-[10px] bg-[var(--an-background)] border border-[var(--an-border-color)] text-[var(--an-foreground)]">Enter</kbd> {showTypeahead ? 'Select file' : 'Open'}
             </span>
-            <span className="session-quick-open-hint agent-elements-session-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex items-center gap-1">
+            <span className="session-quick-open-hint agent-elements-session-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex shrink-0 items-center gap-1 whitespace-nowrap">
               <kbd className="agent-elements-session-quick-open-kbd py-0.5 px-1.5 rounded-[5px] font-mono text-[10px] bg-[var(--an-background)] border border-[var(--an-border-color)] text-[var(--an-foreground)]">Esc</kbd> {isFileSearchMode ? 'Clear filter' : 'Close'}
             </span>
           </div>
           {isFileSearchMode && selectedFilePath && fileFilteredSessionIds !== null ? (
             <span
-              className="session-quick-open-hint agent-elements-session-quick-open-file-count text-[11px] text-[var(--an-primary-color)] flex items-center gap-1"
+              className="session-quick-open-hint agent-elements-session-quick-open-file-count text-[11px] text-[var(--an-primary-color)] flex shrink-0 items-center gap-1 whitespace-nowrap"
               data-testid="agent-elements-session-quick-open-file-count"
               data-agent-elements-shell="session-quick-open-file-count"
             >
               {displaySessions.length} session{displaySessions.length !== 1 ? 's' : ''} edited this file
             </span>
           ) : (
-            <span className="session-quick-open-hint agent-elements-session-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex items-center gap-1">
+            <span className="session-quick-open-hint agent-elements-session-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex shrink-0 items-center gap-1 whitespace-nowrap">
               <kbd className="agent-elements-session-quick-open-kbd py-0.5 px-1.5 rounded-[5px] font-mono text-[10px] bg-[var(--an-background)] border border-[var(--an-border-color)] text-[var(--an-foreground)]">{getShortcutDisplay(KeyboardShortcuts.window.promptQuickOpen)}</kbd> Search prompts
             </span>
           )}

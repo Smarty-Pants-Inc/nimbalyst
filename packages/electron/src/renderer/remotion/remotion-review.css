@@ -1,0 +1,387 @@
+.smarty-remotion-review-root {
+  --nim-bg: #1d1f23;
+  --nim-bg-secondary: #25282e;
+  --nim-bg-tertiary: #2c3037;
+  --nim-bg-hover: #323741;
+  --nim-bg-selected: #263348;
+  --nim-text: #f3f4f6;
+  --nim-text-muted: #b5bac4;
+  --nim-text-faint: #858c98;
+  --nim-border: #3a404b;
+  --nim-border-focus: #7aa2ff;
+  --nim-primary: #78a2ff;
+  --nim-success: #64c98a;
+  --nim-warning: #e7b86f;
+  --nim-error: #f07f82;
+  --nim-info: #78a2ff;
+  --nim-code-bg: #17191d;
+  --nim-code-text: #e4e7ec;
+  --nim-diff-add-bg: rgba(100, 201, 138, 0.12);
+  --nim-diff-add-border: rgba(100, 201, 138, 0.28);
+  --nim-diff-remove-bg: rgba(240, 127, 130, 0.12);
+  --nim-diff-remove-border: rgba(240, 127, 130, 0.28);
+  --an-background: var(--nim-bg);
+  --an-background-secondary: var(--nim-bg-secondary);
+  --an-background-tertiary: var(--nim-bg-tertiary);
+  --an-foreground: var(--nim-text);
+  --an-foreground-muted: var(--nim-text-muted);
+  --an-foreground-subtle: var(--nim-text-faint);
+  --an-border-color: var(--nim-border);
+  --an-border-color-strong: var(--nim-border-focus);
+  --an-primary-color: var(--nim-primary);
+  --an-success-color: var(--nim-success);
+  --an-warning-color: var(--nim-warning);
+  --an-error-color: var(--nim-error);
+  --an-user-message-bg: var(--nim-bg-secondary);
+  --an-user-message-text: var(--nim-text);
+  --an-input-focus-outline: var(--nim-border-focus);
+  --an-tool-background: var(--nim-bg-secondary);
+  --an-tool-border-color: var(--nim-border);
+  --an-tool-color: var(--nim-text);
+  --an-tool-color-muted: var(--nim-text-muted);
+  --an-code-background: var(--nim-code-bg);
+  --an-code-color: var(--nim-code-text);
+  --an-code-foreground: var(--nim-code-text);
+  --an-diff-added-bg: var(--nim-diff-add-bg);
+  --an-diff-added-border: var(--nim-diff-add-border);
+  --an-diff-added-text: var(--nim-success);
+  --an-diff-removed-bg: var(--nim-diff-remove-bg);
+  --an-diff-removed-border: var(--nim-diff-remove-border);
+  --an-diff-removed-text: var(--nim-error);
+  --an-message-border-radius: 14px;
+  --an-input-border-radius: 8px;
+  --an-tool-border-radius: 10px;
+  --an-radius-xs: 4px;
+  --an-radius-sm: 6px;
+  --an-radius-md: 8px;
+  --an-radius-lg: 10px;
+  --an-max-width: 100%;
+  --an-mono-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --an-spacing-xxs: 2px;
+  --an-spacing-xs: 4px;
+  --an-spacing-sm: 8px;
+  --an-spacing-md: 10px;
+  --an-spacing-lg: 12px;
+  --an-spacing-xl: 14px;
+  --an-spacing-xxl: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 34px;
+  overflow: hidden;
+  background: #16181c;
+  color: var(--an-foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+
+.smarty-remotion-review-root *,
+.smarty-remotion-review-root *::before,
+.smarty-remotion-review-root *::after {
+  box-sizing: border-box;
+}
+
+.smarty-remotion-review-frame {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: 20px;
+  border: 1px solid var(--an-border-color);
+  border-radius: 14px;
+  background: var(--an-background);
+}
+
+.smarty-remotion-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: end;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--an-border-color);
+}
+
+.smarty-remotion-header h1 {
+  margin: 4px 0 0;
+  color: var(--an-foreground);
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+
+.smarty-remotion-header p {
+  max-width: 68ch;
+  margin: 6px 0 0;
+  color: var(--an-foreground-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.smarty-remotion-header > span,
+.smarty-remotion-section-label {
+  color: var(--an-foreground-subtle);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.smarty-remotion-header > span {
+  padding: 5px 8px;
+  border: 1px solid var(--an-border-color);
+  border-radius: 999px;
+  background: var(--an-background-tertiary);
+  color: var(--an-foreground-muted);
+}
+
+.smarty-remotion-layout {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.6fr) minmax(220px, 0.72fr);
+  gap: 18px;
+  align-items: start;
+  overflow: hidden;
+}
+
+.smarty-remotion-token-list,
+.smarty-remotion-timeline {
+  display: flex;
+  min-width: 0;
+  max-height: 100%;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  padding: 14px;
+  border: 1px solid var(--an-border-color);
+  border-radius: var(--an-radius-lg);
+  background: var(--an-background-secondary);
+}
+
+.smarty-remotion-token-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--an-border-color) 78%, transparent);
+}
+
+.smarty-remotion-token-row:last-child {
+  border-bottom: 0;
+}
+
+.smarty-remotion-token-row code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--an-foreground);
+  font-family: var(--an-mono-font);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.smarty-remotion-token-row span {
+  color: var(--an-foreground-muted);
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.smarty-remotion-scene {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.smarty-remotion-transcript-stack,
+.smarty-remotion-tool-grid,
+.smarty-remotion-approval-grid {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+
+.smarty-remotion-tool-grid,
+.smarty-remotion-approval-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.smarty-remotion-transcript-stack .agent-elements-transcript-row,
+.smarty-remotion-transcript-stack .agent-elements-transcript-content,
+.smarty-remotion-transcript-stack .agent-elements-markdown,
+.smarty-remotion-transcript-stack .agent-elements-markdown-paragraph,
+.smarty-remotion-tool-grid .agent-elements-tool-card,
+.smarty-remotion-approval-grid .agent-elements-tool-card,
+.smarty-remotion-approval-grid .agent-elements-question-card,
+.smarty-remotion-scene .agent-elements-todo-list {
+  width: 100%;
+  max-width: 100%;
+}
+
+.smarty-remotion-transcript-stack .agent-elements-markdown,
+.smarty-remotion-transcript-stack .agent-elements-markdown-paragraph {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.smarty-remotion-review-frame[data-scenario="longOverflow"] .agent-elements-markdown,
+.smarty-remotion-review-frame[data-scenario="longOverflow"] .agent-elements-markdown-paragraph,
+.smarty-remotion-review-frame[data-scenario="longOverflow"] .agent-elements-command-text,
+.smarty-remotion-review-frame[data-scenario="longOverflow"] .agent-elements-command-output,
+.smarty-remotion-review-frame[data-scenario="longOverflow"] .agent-elements-tool-card-subtitle {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.smarty-remotion-review-frame[data-scenario="compactResponsive"] {
+  padding: 14px;
+}
+
+.smarty-remotion-review-frame[data-scenario="compactResponsive"] .smarty-remotion-layout {
+  grid-template-columns: minmax(180px, 0.48fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.smarty-remotion-review-frame[data-scenario="compactResponsive"] .smarty-remotion-timeline {
+  display: none;
+}
+
+.smarty-remotion-review-frame[data-scenario="compactResponsive"] .smarty-remotion-tool-grid,
+.smarty-remotion-review-frame[data-scenario="compactResponsive"] .smarty-remotion-approval-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.smarty-remotion-review-frame[data-scenario="compactResponsive"] .smarty-remotion-composer {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.smarty-remotion-transcript-stack .agent-elements-markdown-streaming {
+  display: none;
+}
+
+.smarty-remotion-composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--an-border-color);
+  border-radius: var(--an-radius-lg);
+  background: var(--an-background-secondary);
+}
+
+.smarty-remotion-composer strong,
+.smarty-remotion-composer span {
+  display: block;
+  min-width: 0;
+}
+
+.smarty-remotion-composer strong {
+  color: var(--an-foreground);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.smarty-remotion-composer span {
+  margin-top: 2px;
+  color: var(--an-foreground-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.smarty-remotion-composer-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.smarty-remotion-composer-actions button {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--an-border-color);
+  border-radius: var(--an-radius-sm);
+  background: var(--an-background-tertiary);
+  color: var(--an-foreground);
+  font: inherit;
+  font-size: 12px;
+}
+
+.smarty-remotion-composer-actions button:last-child {
+  border-color: color-mix(in srgb, var(--an-primary-color) 55%, var(--an-border-color));
+  background: color-mix(in srgb, var(--an-primary-color) 18%, var(--an-background-tertiary));
+  color: #f7f9ff;
+}
+
+.smarty-remotion-frame-meter {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--an-background-tertiary);
+}
+
+.smarty-remotion-frame-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--an-primary-color);
+}
+
+.smarty-remotion-frame-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--an-foreground-muted);
+  font-size: 12px;
+}
+
+.smarty-remotion-frame-meta strong {
+  color: var(--an-foreground);
+  font-weight: 600;
+}
+
+.smarty-remotion-timeline ol {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smarty-remotion-timeline li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  color: var(--an-foreground-subtle);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.smarty-remotion-timeline li.active {
+  color: var(--an-foreground);
+}
+
+.smarty-remotion-timeline li span {
+  color: var(--an-foreground-subtle);
+  font-family: var(--an-mono-font);
+  font-size: 11px;
+}
+
+.smarty-remotion-timeline li strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.smarty-remotion-review-frame > .agent-elements-todo-list {
+  max-width: 100%;
+  border-color: color-mix(in srgb, var(--an-primary-color) 22%, var(--an-border-color));
+}

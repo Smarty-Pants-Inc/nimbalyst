@@ -380,21 +380,21 @@ export const PromptQuickOpen: React.FC<PromptQuickOpenProps> = ({
         </div>
 
         <div
-          className="prompt-quick-open-footer agent-elements-prompt-quick-open-footer py-2 px-4 border-t border-[var(--an-border-color)] flex gap-4 bg-[var(--an-background-secondary)]"
+          className="prompt-quick-open-footer agent-elements-prompt-quick-open-footer py-2 px-4 border-t border-[var(--an-border-color)] flex flex-wrap items-center gap-x-3 gap-y-1.5 bg-[var(--an-background-secondary)]"
           data-testid="agent-elements-prompt-quick-open-footer"
           data-agent-elements-shell="prompt-quick-open-footer"
         >
-          <span className="prompt-quick-open-hint agent-elements-prompt-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex items-center gap-1">
+          <span className="prompt-quick-open-hint agent-elements-prompt-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex shrink-0 items-center gap-1 whitespace-nowrap">
             <kbd className="agent-elements-prompt-quick-open-kbd py-0.5 px-1.5 rounded-[5px] font-mono text-[10px] bg-[var(--an-background)] border border-[var(--an-border-color)] text-[var(--an-foreground)]">Up/Down</kbd> Navigate
           </span>
-          <span className="prompt-quick-open-hint agent-elements-prompt-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex items-center gap-1">
+          <span className="prompt-quick-open-hint agent-elements-prompt-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex shrink-0 items-center gap-1 whitespace-nowrap">
             <kbd className="agent-elements-prompt-quick-open-kbd py-0.5 px-1.5 rounded-[5px] font-mono text-[10px] bg-[var(--an-background)] border border-[var(--an-border-color)] text-[var(--an-foreground)]">Enter</kbd> Open
           </span>
-          <span className="prompt-quick-open-hint agent-elements-prompt-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex items-center gap-1">
+          <span className="prompt-quick-open-hint agent-elements-prompt-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex shrink-0 items-center gap-1 whitespace-nowrap">
             <kbd className="agent-elements-prompt-quick-open-kbd py-0.5 px-1.5 rounded-[5px] font-mono text-[10px] bg-[var(--an-background)] border border-[var(--an-border-color)] text-[var(--an-foreground)]">{isMac ? '⌘' : 'Ctrl'}</kbd>
             <kbd className="agent-elements-prompt-quick-open-kbd py-0.5 px-1.5 rounded-[5px] font-mono text-[10px] bg-[var(--an-background)] border border-[var(--an-border-color)] text-[var(--an-foreground)]">Enter</kbd> Copy
           </span>
-          <span className="prompt-quick-open-hint agent-elements-prompt-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex items-center gap-1">
+          <span className="prompt-quick-open-hint agent-elements-prompt-quick-open-hint text-[11px] text-[var(--an-foreground-subtle)] flex shrink-0 items-center gap-1 whitespace-nowrap">
             <kbd className="agent-elements-prompt-quick-open-kbd py-0.5 px-1.5 rounded-[5px] font-mono text-[10px] bg-[var(--an-background)] border border-[var(--an-border-color)] text-[var(--an-foreground)]">Esc</kbd> Close
           </span>
         </div>

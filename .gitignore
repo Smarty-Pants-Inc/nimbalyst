@@ -11,6 +11,7 @@ esm/build/
 split/build/
 out/
 out2/
+storybook-static/
 release/
 packages/electron/release/
 
@@ -112,6 +113,13 @@ temp/
 test-results/
 playwright-report/
 playwright/.cache/
+.playwright-cli/
+output/playwright/
+output/design-lab/
+output/figma-roundtrip/
+output/design-packets/
+output/design-review-bundle/
+output/design-review-bundle-temp-*/
 
 # Jest coverage
 coverage/
@@ -212,3 +220,8 @@ packages/android/app/google-services.json
 # Generated bundle / packaged extension artifact
 packages/electron/index.js
 packages/browser-extension/nimbalyst-web-clipper.zip
+
+# Impeccable Live Mode local runtime state.
+.impeccable/live/server.json
+.impeccable/live/sessions/
+.impeccable/live/annotations/

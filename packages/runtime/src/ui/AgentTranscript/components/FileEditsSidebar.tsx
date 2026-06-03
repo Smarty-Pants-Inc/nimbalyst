@@ -1,4 +1,16 @@
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import {
+  FloatingPortal,
+  autoUpdate,
+  flip,
+  offset,
+  shift,
+  useDismiss,
+  useFloating,
+  useInteractions,
+  useRole,
+} from '@floating-ui/react';
+import { MotionConfig, motion, useReducedMotion } from 'motion/react';
 import type { FileEditSummary } from '../types';
 import { MaterialSymbol } from '../../icons/MaterialSymbol';
 import { useDiffPeek } from '../../git/useDiffPeek';
@@ -91,6 +103,7 @@ type SelectionState = 'none' | 'some' | 'all';
 const checkboxBaseClass = 'file-edits-sidebar__checkbox w-4 h-4 shrink-0 rounded-[var(--an-radius-xs)] border-[1.5px] cursor-pointer flex items-center justify-center transition-colors';
 const selectedCheckboxClass = 'bg-[var(--an-primary-color)] border-[var(--an-primary-color)]';
 const emptyCheckboxClass = 'border-[var(--an-foreground-subtle)] bg-transparent hover:border-[var(--an-foreground-muted)]';
+const fileEditsEaseOut: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 const DecorativeMaterialSymbol: React.FC<React.ComponentProps<typeof MaterialSymbol>> = (props) => (
   <span aria-hidden="true" className="inline-flex shrink-0 items-center justify-center">
@@ -153,6 +166,7 @@ export const FileEditsSidebar: React.FC<FileEditsSidebarProps> = ({
   diffPeekHeight,
   onDiffPeekResize,
 }) => {
+  const shouldReduceMotion = useReducedMotion() === true;
   // Diff peek state — shared with GitCommitConfirmationWidget via useDiffPeek.
   const { peekSupported, registerRowEl, togglePeek, isActive, popoverElement } = useDiffPeek({
     getDiff: onGetDiff,
@@ -169,6 +183,25 @@ export const FileEditsSidebar: React.FC<FileEditsSidebarProps> = ({
   const setGroupByDirectory = onGroupByDirectoryChange ?? setLocalGroupByDirectory;
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set());
   const [contextMenu, setContextMenu] = useState<ContextMenuState>({ isOpen: false, x: 0, y: 0, filePath: '' });
+  const contextMenuOpen = contextMenu.isOpen;
+  const closeContextMenu = useCallback(() => {
+    setContextMenu({ isOpen: false, x: 0, y: 0, filePath: '' });
+  }, []);
+  const contextMenuFloating = useFloating({
+    open: contextMenuOpen,
+    onOpenChange: (open) => {
+      if (!open) {
+        closeContextMenu();
+      }
+    },
+    placement: 'bottom-start',
+    strategy: 'fixed',
+    middleware: [offset(2), flip({ padding: 8 }), shift({ padding: 8 })],
+    whileElementsMounted: autoUpdate,
+  });
+  const contextMenuDismiss = useDismiss(contextMenuFloating.context);
+  const contextMenuRole = useRole(contextMenuFloating.context, { role: 'menu' });
+  const { getFloatingProps: getContextMenuFloatingProps } = useInteractions([contextMenuDismiss, contextMenuRole]);
 
   // Convert absolute path to relative path from workspace root
   const getRelativePath = useCallback((filePath: string): string => {
@@ -554,20 +587,6 @@ export const FileEditsSidebar: React.FC<FileEditsSidebarProps> = ({
     });
   };
 
-  const closeContextMenu = () => {
-    setContextMenu({ isOpen: false, x: 0, y: 0, filePath: '' });
-  };
-
-  // Close context menu when clicking outside
-  useEffect(() => {
-    if (contextMenu.isOpen) {
-      const handleClick = () => closeContextMenu();
-      document.addEventListener('click', handleClick);
-      return () => document.removeEventListener('click', handleClick);
-    }
-    return undefined;
-  }, [contextMenu.isOpen]);
-
   const renderContextMenu = () => {
     if (!contextMenu.isOpen) return null;
 
@@ -575,75 +594,90 @@ export const FileEditsSidebar: React.FC<FileEditsSidebarProps> = ({
     if (!hasContextActions) return null;
 
     return (
-      <div
-        className="file-edits-sidebar__context-menu fixed z-50 min-w-[180px] rounded-[var(--an-radius-sm)] border border-[var(--an-border-color)] bg-[var(--an-tool-background)] py-1"
-        style={{ left: contextMenu.x, top: contextMenu.y }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {onOpenInFiles && (
-          <button
-            className="file-edits-sidebar__context-menu-item flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[var(--an-tool-color)] hover:bg-[var(--an-background-tertiary)]"
-            onClick={() => {
-              onOpenInFiles(contextMenu.filePath);
-              closeContextMenu();
-            }}
-          >
-            <DecorativeMaterialSymbol icon="open_in_new" size={16} className="text-[var(--an-tool-color-muted)]" />
-            Open in Files
-          </button>
-        )}
-        {onViewDiff && (
-          <button
-            className="file-edits-sidebar__context-menu-item flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[var(--an-tool-color)] hover:bg-[var(--an-background-tertiary)]"
-            onClick={() => {
-              onViewDiff(contextMenu.filePath);
-              closeContextMenu();
-            }}
-          >
-            <DecorativeMaterialSymbol icon="difference" size={16} className="text-[var(--an-tool-color-muted)]" />
-            View Diff
-          </button>
-        )}
-        {onOpenInExternalEditor && externalEditorName && (
-          <button
-            className="file-edits-sidebar__context-menu-item flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[var(--an-tool-color)] hover:bg-[var(--an-background-tertiary)]"
-            onClick={() => {
-              onOpenInExternalEditor(contextMenu.filePath);
-              closeContextMenu();
-            }}
-          >
-            <DecorativeMaterialSymbol icon="open_in_new" size={16} className="text-[var(--an-tool-color-muted)]" />
-            Open in {externalEditorName}
-          </button>
-        )}
-        {(onOpenInFiles || onViewDiff || onOpenInExternalEditor) && (onCopyPath || onRevealInFinder) && (
-          <div className="file-edits-sidebar__context-menu-divider my-1 h-px bg-[var(--an-border-color)]" />
-        )}
-        {onCopyPath && (
-          <button
-            className="file-edits-sidebar__context-menu-item flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[var(--an-tool-color)] hover:bg-[var(--an-background-tertiary)]"
-            onClick={() => {
-              onCopyPath(contextMenu.filePath);
-              closeContextMenu();
-            }}
-          >
-            <DecorativeMaterialSymbol icon="content_copy" size={16} className="text-[var(--an-tool-color-muted)]" />
-            Copy Path
-          </button>
-        )}
-        {onRevealInFinder && (
-          <button
-            className="file-edits-sidebar__context-menu-item flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[var(--an-tool-color)] hover:bg-[var(--an-background-tertiary)]"
-            onClick={() => {
-              onRevealInFinder(contextMenu.filePath);
-              closeContextMenu();
-            }}
-          >
-            <DecorativeMaterialSymbol icon="folder_open" size={16} className="text-[var(--an-tool-color-muted)]" />
-            Reveal in Finder
-          </button>
-        )}
-      </div>
+      <FloatingPortal>
+        <span
+          ref={contextMenuFloating.refs.setReference}
+          aria-hidden="true"
+          className="file-edits-sidebar__context-menu-anchor pointer-events-none fixed h-0 w-0"
+          style={{ left: contextMenu.x, top: contextMenu.y }}
+        />
+        <div
+          ref={contextMenuFloating.refs.setFloating}
+          className="file-edits-sidebar__context-menu z-50 min-w-[180px] rounded-[var(--an-radius-sm)] border border-[var(--an-border-color)] bg-[var(--an-tool-background)] py-1"
+          style={contextMenuFloating.floatingStyles}
+          onClick={(e) => e.stopPropagation()}
+          {...getContextMenuFloatingProps()}
+        >
+          {onOpenInFiles && (
+            <button
+              role="menuitem"
+              className="file-edits-sidebar__context-menu-item flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[var(--an-tool-color)] hover:bg-[var(--an-background-tertiary)]"
+              onClick={() => {
+                onOpenInFiles(contextMenu.filePath);
+                closeContextMenu();
+              }}
+            >
+              <DecorativeMaterialSymbol icon="open_in_new" size={16} className="text-[var(--an-tool-color-muted)]" />
+              Open in Files
+            </button>
+          )}
+          {onViewDiff && (
+            <button
+              role="menuitem"
+              className="file-edits-sidebar__context-menu-item flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[var(--an-tool-color)] hover:bg-[var(--an-background-tertiary)]"
+              onClick={() => {
+                onViewDiff(contextMenu.filePath);
+                closeContextMenu();
+              }}
+            >
+              <DecorativeMaterialSymbol icon="difference" size={16} className="text-[var(--an-tool-color-muted)]" />
+              View Diff
+            </button>
+          )}
+          {onOpenInExternalEditor && externalEditorName && (
+            <button
+              role="menuitem"
+              className="file-edits-sidebar__context-menu-item flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[var(--an-tool-color)] hover:bg-[var(--an-background-tertiary)]"
+              onClick={() => {
+                onOpenInExternalEditor(contextMenu.filePath);
+                closeContextMenu();
+              }}
+            >
+              <DecorativeMaterialSymbol icon="open_in_new" size={16} className="text-[var(--an-tool-color-muted)]" />
+              Open in {externalEditorName}
+            </button>
+          )}
+          {(onOpenInFiles || onViewDiff || onOpenInExternalEditor) && (onCopyPath || onRevealInFinder) && (
+            <div className="file-edits-sidebar__context-menu-divider my-1 h-px bg-[var(--an-border-color)]" />
+          )}
+          {onCopyPath && (
+            <button
+              role="menuitem"
+              className="file-edits-sidebar__context-menu-item flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[var(--an-tool-color)] hover:bg-[var(--an-background-tertiary)]"
+              onClick={() => {
+                onCopyPath(contextMenu.filePath);
+                closeContextMenu();
+              }}
+            >
+              <DecorativeMaterialSymbol icon="content_copy" size={16} className="text-[var(--an-tool-color-muted)]" />
+              Copy Path
+            </button>
+          )}
+          {onRevealInFinder && (
+            <button
+              role="menuitem"
+              className="file-edits-sidebar__context-menu-item flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.8125rem] text-[var(--an-tool-color)] hover:bg-[var(--an-background-tertiary)]"
+              onClick={() => {
+                onRevealInFinder(contextMenu.filePath);
+                closeContextMenu();
+              }}
+            >
+              <DecorativeMaterialSymbol icon="folder_open" size={16} className="text-[var(--an-tool-color-muted)]" />
+              Reveal in Finder
+            </button>
+          )}
+        </div>
+      </FloatingPortal>
     );
   };
 
@@ -673,17 +707,23 @@ export const FileEditsSidebar: React.FC<FileEditsSidebarProps> = ({
     };
 
     return (
-        <div
+        <motion.div
           key={filePath}
           ref={(el) => registerRowEl(filePath, el)}
           data-agent-elements-shell="file-row"
           data-file-operation={operation || 'edit'}
           data-file-deleted={isDeleted ? 'true' : 'false'}
           data-pending-review={hasPendingReview ? 'true' : 'false'}
+          data-motion-system="motion-react"
+          data-reduced-motion={shouldReduceMotion ? 'true' : 'false'}
           data-testid="files-edited-file-row"
           data-file-path={relativePath}
+          layout={shouldReduceMotion ? false : 'position'}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 2 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.16, ease: fileEditsEaseOut }}
           draggable
-        onDragStart={handleDragStart}
+        onDragStartCapture={handleDragStart}
         onContextMenu={(e) => handleContextMenu(e, filePath)}
         className={`file-edits-sidebar__file agent-elements-files-edited-row agent-elements-search-result group flex w-full items-center gap-1 rounded-[var(--an-radius-sm)] border border-transparent bg-transparent px-[var(--an-spacing-sm)] py-[var(--an-spacing-xs)] transition-colors hover:border-[var(--an-border-color)] hover:bg-[var(--an-background-tertiary)] ${
           isPinned ? 'border-[var(--an-primary-color)] bg-[var(--an-background-tertiary)]' : ''
@@ -746,7 +786,7 @@ export const FileEditsSidebar: React.FC<FileEditsSidebarProps> = ({
             <DecorativeMaterialSymbol icon="difference" size={14} />
           </button>
         )}
-      </div>
+      </motion.div>
     );
   };
 
@@ -804,7 +844,14 @@ export const FileEditsSidebar: React.FC<FileEditsSidebarProps> = ({
     const selectionState = getDirectorySelectionState(node);
 
     return (
-      <div key={node.path || 'root'} className="file-edits-sidebar__directory-node mb-0.5">
+      <motion.div
+        key={node.path || 'root'}
+        className="file-edits-sidebar__directory-node mb-0.5"
+        data-motion-system="motion-react-disclosure"
+        data-reduced-motion={shouldReduceMotion ? 'true' : 'false'}
+        layout={shouldReduceMotion ? false : 'position'}
+        transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.16, ease: fileEditsEaseOut }}
+      >
         {node.displayPath && (
           <button
             onClick={() => toggleFolder(node.path)}
@@ -837,7 +884,15 @@ export const FileEditsSidebar: React.FC<FileEditsSidebarProps> = ({
         )}
 
         {(isExpanded || !node.displayPath) && hasContent && (
-          <div className={node.displayPath ? "file-edits-sidebar__directory-children mt-0.5 pl-4" : undefined}>
+          <motion.div
+            className={node.displayPath ? "file-edits-sidebar__directory-children mt-0.5 pl-4" : undefined}
+            data-motion-system="motion-react-disclosure-children"
+            data-reduced-motion={shouldReduceMotion ? 'true' : 'false'}
+            layout={shouldReduceMotion ? false : 'position'}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: -2 }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.16, ease: fileEditsEaseOut }}
+          >
             {/* Render subdirectories first */}
             {Array.from(node.subdirectories.values()).map(subdir =>
               renderDirectoryNode(subdir)
@@ -845,21 +900,24 @@ export const FileEditsSidebar: React.FC<FileEditsSidebarProps> = ({
 
             {/* Render files */}
             {node.files.map(file => renderFile(file, true))}
-          </div>
+          </motion.div>
         )}
-      </div>
+      </motion.div>
     );
   };
 
   return (
-    <div
-      className="file-edits-sidebar agent-elements-files-edited-sidebar agent-elements-edit-panel flex h-full flex-col bg-[var(--an-tool-background)] text-[var(--an-tool-color)]"
-      data-agent-elements-shell="files-edited"
-      data-component="FileEditsSidebar"
-      data-testid="agent-elements-files-edited-sidebar"
-    >
-      {!hideControls && editedFiles.length > 0 && (
-        <div className="file-edits-sidebar__controls flex items-center gap-1 border-b border-[var(--an-border-color)] bg-[var(--an-tool-background)] p-[var(--an-spacing-sm)]">
+    <MotionConfig reducedMotion="user">
+      <div
+        className="file-edits-sidebar agent-elements-files-edited-sidebar agent-elements-edit-panel flex h-full flex-col bg-[var(--an-tool-background)] text-[var(--an-tool-color)]"
+        data-agent-elements-shell="files-edited"
+        data-component="FileEditsSidebar"
+        data-motion-system="motion-react"
+        data-reduced-motion={shouldReduceMotion ? 'true' : 'false'}
+        data-testid="agent-elements-files-edited-sidebar"
+      >
+        {!hideControls && editedFiles.length > 0 && (
+          <div className="file-edits-sidebar__controls flex items-center gap-1 border-b border-[var(--an-border-color)] bg-[var(--an-tool-background)] p-[var(--an-spacing-sm)]">
           <button
             onClick={() => setGroupByDirectory(!groupByDirectory)}
             className={`file-edits-sidebar__control-button flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--an-radius-sm)] border border-[var(--an-border-color)] bg-[var(--an-background)] p-0 text-[var(--an-tool-color-muted)] transition-colors hover:bg-[var(--an-background-tertiary)] hover:text-[var(--an-tool-color)] disabled:cursor-not-allowed disabled:opacity-40 ${groupByDirectory ? 'border-[var(--an-primary-color)] bg-[var(--an-primary-color)] text-[var(--an-send-button-color)]' : ''}`}
@@ -883,9 +941,9 @@ export const FileEditsSidebar: React.FC<FileEditsSidebarProps> = ({
           >
             <DecorativeMaterialSymbol icon="unfold_less" size={18} />
           </button>
-        </div>
-      )}
-      <div className="file-edits-sidebar__files flex-1 overflow-y-auto p-1">
+          </div>
+        )}
+        <div className="file-edits-sidebar__files flex-1 overflow-y-auto p-1">
         {/* Root "Select All" checkbox */}
         {shouldShowRootCheckbox && editedFiles.length > 0 && rootSelectionInfo.uncommittedCount > 0 && (
           <div className="file-edits-sidebar__root-checkbox mb-1 flex items-center gap-2 border-b border-[var(--an-border-color)] px-[var(--an-spacing-sm)] py-1.5">
@@ -913,7 +971,7 @@ export const FileEditsSidebar: React.FC<FileEditsSidebarProps> = ({
                     Show all session edits ({totalSessionFilesCount})
                   </button>
                 )}
-                {onShowAllUncommitted && totalUncommittedCount && totalUncommittedCount > 0 && (
+                {onShowAllUncommitted && (totalUncommittedCount ?? 0) > 0 && (
                   <button
                     onClick={onShowAllUncommitted}
                     className="mt-2 cursor-pointer border-none bg-transparent text-sm text-[var(--an-primary-color)] hover:underline"
@@ -926,7 +984,7 @@ export const FileEditsSidebar: React.FC<FileEditsSidebarProps> = ({
               // Uncommitted Session Edits mode with no session files at all
               <>
                 <div>No files edited yet</div>
-                {onShowAllUncommitted && totalUncommittedCount && totalUncommittedCount > 0 && (
+                {onShowAllUncommitted && (totalUncommittedCount ?? 0) > 0 && (
                   <button
                     onClick={onShowAllUncommitted}
                     className="mt-2 cursor-pointer border-none bg-transparent text-sm text-[var(--an-primary-color)] hover:underline"
@@ -939,7 +997,7 @@ export const FileEditsSidebar: React.FC<FileEditsSidebarProps> = ({
               // All Session Edits mode with no files
               <>
                 <div>No files edited in this session</div>
-                {onShowAllUncommitted && totalUncommittedCount && totalUncommittedCount > 0 && (
+                {onShowAllUncommitted && (totalUncommittedCount ?? 0) > 0 && (
                   <button
                     onClick={onShowAllUncommitted}
                     className="mt-2 cursor-pointer border-none bg-transparent text-sm text-[var(--an-primary-color)] hover:underline"
@@ -952,7 +1010,7 @@ export const FileEditsSidebar: React.FC<FileEditsSidebarProps> = ({
               // All Uncommitted Files mode with no files
               <>
                 <div>No uncommitted files</div>
-                {onShowSessionFiles && totalSessionFilesCount && totalSessionFilesCount > 0 && (
+                {onShowSessionFiles && (totalSessionFilesCount ?? 0) > 0 && (
                   <button
                     onClick={onShowSessionFiles}
                     className="mt-2 cursor-pointer border-none bg-transparent text-sm text-[var(--an-primary-color)] hover:underline"
@@ -973,7 +1031,7 @@ export const FileEditsSidebar: React.FC<FileEditsSidebarProps> = ({
               editedFiles.map(file => renderFile(file))
             )}
             {/* Show link to all uncommitted files when in session-files mode and there are additional uncommitted files */}
-            {scopeMode === 'session-files' && onShowAllUncommitted && totalUncommittedCount && totalUncommittedCount > editedFiles.length && (
+            {scopeMode === 'session-files' && onShowAllUncommitted && (totalUncommittedCount ?? 0) > editedFiles.length && (
               <div className="file-edits-sidebar__uncommitted-hint px-2 py-3 text-center">
                 <button
                   onClick={onShowAllUncommitted}
@@ -985,9 +1043,10 @@ export const FileEditsSidebar: React.FC<FileEditsSidebarProps> = ({
             )}
           </>
         )}
+        </div>
+        {renderContextMenu()}
+        {popoverElement}
       </div>
-      {renderContextMenu()}
-      {popoverElement}
-    </div>
+    </MotionConfig>
   );
 };

@@ -17,7 +17,7 @@
   font-display: block;
 }
 
-@config "../../tailwind.config.ts";
+@config "../../tailwind.config.mts";
 
 /* Shared component utilities are now imported via JS in index.tsx */
 
@@ -94,7 +94,7 @@ body[data-dev-mode="true"] .nav-quick-access::before {
   transform-origin: center;
   font-size: 20px;
   font-weight: 800;
-  letter-spacing: 1px;
+  letter-spacing: 0;
   color: var(--nim-warning);
   opacity: 0.8;
   pointer-events: none;

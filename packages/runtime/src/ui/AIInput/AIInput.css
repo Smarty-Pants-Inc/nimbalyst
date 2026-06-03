@@ -1,5 +1,10 @@
 /* AI Input Container */
 .ai-input-container {
+  --ai-input-motion-duration-fast: var(--an-motion-duration-fast, 150ms);
+  --ai-input-motion-duration-entry: var(--an-motion-duration-entry, 180ms);
+  --ai-input-motion-duration-pulse: var(--an-motion-duration-pulse, 1.2s);
+  --ai-input-motion-ease-out: var(--an-motion-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -64,7 +69,10 @@
   gap: 8px;
   align-items: flex-end;
   position: relative;
-  transition: all 0.2s ease;
+  transition:
+    background-color var(--ai-input-motion-duration-entry) var(--ai-input-motion-ease-out),
+    border-color var(--ai-input-motion-duration-entry) var(--ai-input-motion-ease-out),
+    padding var(--ai-input-motion-duration-entry) var(--ai-input-motion-ease-out);
 }
 
 .ai-input-wrapper.drag-active {
@@ -89,7 +97,9 @@
   resize: none;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   outline: none;
-  transition: border-color 0.2s ease;
+  transition:
+    background-color var(--ai-input-motion-duration-fast) var(--ai-input-motion-ease-out),
+    border-color var(--ai-input-motion-duration-fast) var(--ai-input-motion-ease-out);
 }
 
 .simple-mode .ai-input-field {
@@ -123,7 +133,9 @@
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  transition: opacity 0.2s ease, transform 0.1s ease;
+  transition:
+    opacity var(--ai-input-motion-duration-fast) var(--ai-input-motion-ease-out),
+    transform var(--ai-input-motion-duration-fast) var(--ai-input-motion-ease-out);
   outline: none;
 }
 
@@ -158,7 +170,9 @@
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  transition: opacity 0.2s ease, transform 0.1s ease;
+  transition:
+    opacity var(--ai-input-motion-duration-fast) var(--ai-input-motion-ease-out),
+    transform var(--ai-input-motion-duration-fast) var(--ai-input-motion-ease-out);
   outline: none;
 }
 
@@ -177,7 +191,7 @@
 
 /* Spinner animation */
 .ai-input-spinner {
-  animation: spin 1s linear infinite;
+  animation: spin var(--ai-input-motion-duration-pulse) linear infinite;
 }
 
 @keyframes spin {
@@ -186,6 +200,20 @@
   }
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-input-wrapper,
+  .ai-input-field,
+  .ai-input-send-button,
+  .ai-input-cancel-button {
+    transition-duration: 1ms;
+  }
+
+  .ai-input-spinner {
+    animation-duration: 1ms;
+    animation-iteration-count: 1;
   }
 }
 
