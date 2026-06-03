@@ -46,6 +46,7 @@
     "test:ai:watch": "vitest watch ../runtime/src/ai/providers/__tests__/",
     "test:e2e": "playwright test",
     "storybook": "storybook dev -p 6006",
+    "prebuild-storybook": "cd ../.. && npm run build --workspace packages/extension-sdk",
     "build-storybook": "storybook build",
     "chromatic": "node scripts/chromatic-publish.mjs",
     "chromatic:op": "node scripts/chromatic-publish.mjs",
