@@ -126,7 +126,7 @@ const semanticRows = [
 const radiusRows = [
   ['--an-radius-xs', '4px', 'dense chrome, swatches'],
   ['--an-radius-sm', '6px', 'tabs, status chips'],
-  ['--an-tool-border-radius', '10px', 'Agent Elements tool cards'],
+  ['--an-tool-border-radius', '7px', 'Agent Elements tool cards'],
   ['--an-border-radius', '16px', 'composer and direct Agent Elements primitives'],
 ] as const;
 

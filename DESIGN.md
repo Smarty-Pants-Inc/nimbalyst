@@ -51,8 +51,9 @@ rounded:
   xs: 4px
   sm: 6px
   md: 8px
+  lg: 10px
   agent-base: 16px
-  agent-tool: 10px
+  agent-tool: 7px
 spacing:
   xxs: 2px
   xs: 4px
@@ -61,6 +62,16 @@ spacing:
   lg: 12px
   xl: 14px
   xxl: 16px
+motion:
+  duration-fast: 150ms
+  duration-entry: 180ms
+  duration-emphasis: 220ms
+  duration-pulse: 1.2s
+  stagger-row: 60ms
+  stagger-item: 80ms
+  ease-out: "cubic-bezier(0.16, 1, 0.3, 1)"
+  ease-pulse: ease-out
+  shimmer-duration: 1.2s
 components:
   transcript-row:
     backgroundColor: "{colors.background}"
@@ -202,7 +213,7 @@ may use a bounded framed surface so long as content remains scannable.
 ## Shapes
 
 Agent transcript and composer primitives may use Agent Elements' 16px base
-radius where copied directly. Tool cards and code blocks use 10px. Dense app
+radius where copied directly. Tool cards and code blocks use 7px. Dense app
 chrome, settings rows, tabs, and list items should generally stay at 4px to 8px
 unless a source-reference row justifies a copied Agent Elements radius.
 

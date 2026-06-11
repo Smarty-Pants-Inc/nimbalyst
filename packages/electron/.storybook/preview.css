@@ -1,6 +1,16 @@
+.sb-show-main {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+#storybook-root {
+  min-height: 100vh;
+  overflow: visible;
+}
+
 .smarty-storybook-root {
   min-height: 100vh;
-  overflow: auto;
+  overflow: visible;
   background: var(--an-background);
   color: var(--an-foreground);
 }
