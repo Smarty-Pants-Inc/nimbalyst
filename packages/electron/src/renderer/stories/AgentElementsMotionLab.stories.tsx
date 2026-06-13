@@ -16,7 +16,7 @@ const agentElementsEase: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 const motionTokens = [
   ['--an-motion-duration-fast', '150ms'],
-  ['--an-motion-duration-entry', '180ms'],
+  ['--an-motion-duration-entry', '200ms'],
   ['--an-motion-duration-emphasis', '220ms'],
   ['--an-motion-duration-pulse', '1.2s'],
   ['--an-motion-stagger-row', '60ms'],

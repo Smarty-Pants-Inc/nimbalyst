@@ -63,7 +63,7 @@
   --an-spacing-xxs: 2px;
   --an-spacing-xs: 4px;
   --an-spacing-sm: 8px;
-  --an-spacing-md: 10px;
+  --an-spacing-md: 11px;
   --an-spacing-lg: 12px;
   --an-spacing-xl: 14px;
   --an-spacing-xxl: 16px;
@@ -71,7 +71,7 @@
   --an-user-message-x: var(--an-spacing-xl);
   --an-user-message-y: var(--an-spacing-md);
   --an-motion-duration-fast: 150ms;
-  --an-motion-duration-entry: 180ms;
+  --an-motion-duration-entry: 200ms;
   --an-motion-duration-emphasis: 220ms;
   --an-motion-duration-pulse: 1.2s;
   --an-motion-stagger-row: 60ms;

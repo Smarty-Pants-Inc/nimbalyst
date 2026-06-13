@@ -134,7 +134,7 @@ const spacingRows = [
   ['--an-spacing-xxs', '2px'],
   ['--an-spacing-xs', '4px'],
   ['--an-spacing-sm', '8px'],
-  ['--an-spacing-md', '10px'],
+  ['--an-spacing-md', '11px'],
   ['--an-spacing-lg', '12px'],
   ['--an-spacing-xl', '14px'],
   ['--an-spacing-xxl', '16px'],
@@ -163,7 +163,7 @@ const typographyRows = [
 
 const motionRows = [
   ['--an-motion-duration-fast', '150ms', 'hover, focus, control feedback'],
-  ['--an-motion-duration-entry', '180ms', 'row and disclosure entry'],
+  ['--an-motion-duration-entry', '200ms', 'row and disclosure entry'],
   ['--an-motion-duration-emphasis', '220ms', 'attention and error feedback'],
   ['--an-motion-duration-pulse', '1.2s', 'streaming and running status pulse'],
   ['--an-motion-stagger-row', '60ms', 'transcript row cadence'],

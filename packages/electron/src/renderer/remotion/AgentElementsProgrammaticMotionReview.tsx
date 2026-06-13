@@ -41,7 +41,7 @@ export const agentElementsProgrammaticMotionReviewConfig = {
 
 export const remotionReviewMotionTokens = [
   ['--an-motion-duration-fast', '150ms'],
-  ['--an-motion-duration-entry', '180ms'],
+  ['--an-motion-duration-entry', '200ms'],
   ['--an-motion-duration-emphasis', '220ms'],
   ['--an-motion-duration-pulse', '1.2s'],
   ['--an-motion-stagger-row', '60ms'],

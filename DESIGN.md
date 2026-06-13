@@ -58,13 +58,13 @@ spacing:
   xxs: 2px
   xs: 4px
   sm: 8px
-  md: 10px
+  md: 11px
   lg: 12px
   xl: 14px
   xxl: 16px
 motion:
   duration-fast: 150ms
-  duration-entry: 180ms
+  duration-entry: 200ms
   duration-emphasis: 220ms
   duration-pulse: 1.2s
   stagger-row: 60ms
